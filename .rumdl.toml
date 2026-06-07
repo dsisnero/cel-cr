@@ -1,0 +1,7 @@
+[global]
+exclude = [
+    "temp",
+    "vendor",
+    "lib",
+    ".git",
+]

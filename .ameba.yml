@@ -1,0 +1,17 @@
+# Ameba configuration for cel-cr
+Version: "1.7.0-dev"
+
+Excluded:
+  - temp/**/*
+  - lib/**/*
+  - vendor/**/*
+  - spec/**/*
+
+# Intentional deviations from Crystal idioms to match upstream Rust API names
+Naming/QueryBoolMethods:
+  Excluded:
+    - src/cel/**
+
+Naming/AccessorMethodName:
+  Excluded:
+    - src/cel/**
