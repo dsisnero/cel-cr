@@ -109,7 +109,68 @@ module Cel
     end
 
     def ==(other : Value) : Bool
-      return false unless @type == other.@type
+      return same_type_eq(other) if @type == other.@type
+
+      # Cross-type numeric equality
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::UInt}
+        return false if @i64_val < 0
+        @i64_val.to_u64 == other.@u64_val
+      when {ValueType::Int, ValueType::Float}
+        @i64_val.to_f64 == other.@f64_val
+      when {ValueType::UInt, ValueType::Int}
+        return false if other.@i64_val < 0
+        @u64_val == other.@i64_val.to_u64
+      when {ValueType::UInt, ValueType::Float}
+        @u64_val.to_f64 == other.@f64_val
+      when {ValueType::Float, ValueType::Int}
+        @f64_val == other.@i64_val.to_f64
+      when {ValueType::Float, ValueType::UInt}
+        @f64_val == other.@u64_val.to_f64
+      else
+        false
+      end
+    end
+
+    def <=>(other : Value) : Int32?
+      return same_type_cmp(other) if @type == other.@type
+
+      # Cross-type numeric comparison
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::UInt}
+        return -1 if @i64_val < 0
+        @i64_val.to_u64 <=> other.@u64_val
+      when {ValueType::Int, ValueType::Float}
+        @i64_val.to_f64 <=> other.@f64_val
+      when {ValueType::UInt, ValueType::Int}
+        return 1 if other.@i64_val < 0
+        @u64_val <=> other.@i64_val.to_u64
+      when {ValueType::UInt, ValueType::Float}
+        @u64_val.to_f64 <=> other.@f64_val
+      when {ValueType::Float, ValueType::Int}
+        @f64_val <=> other.@i64_val.to_f64
+      when {ValueType::Float, ValueType::UInt}
+        @f64_val <=> other.@u64_val.to_f64
+      else
+        nil
+      end
+    end
+
+    def is_zero? : Bool
+      case @type
+      when .int?    then @i64_val == 0
+      when .u_int?  then @u64_val == 0
+      when .float?  then @f64_val == 0.0
+      when .string? then @string_val.empty?
+      when .bool?   then !@bool_val
+      when .null?   then true
+      when .bytes?  then @bytes_val.empty?
+      else
+        false
+      end
+    end
+
+    private def same_type_eq(other : Value) : Bool
       case @type
       when .int?    then @i64_val == other.@i64_val
       when .u_int?  then @u64_val == other.@u64_val
@@ -120,6 +181,19 @@ module Cel
       when .null?   then true
       else
         false
+      end
+    end
+
+    private def same_type_cmp(other : Value) : Int32?
+      case @type
+      when .int?    then @i64_val <=> other.@i64_val
+      when .u_int?  then @u64_val <=> other.@u64_val
+      when .float?  then @f64_val <=> other.@f64_val
+      when .string? then @string_val <=> other.@string_val
+      when .bool?   then @bool_val.to_unsafe <=> other.@bool_val.to_unsafe
+      when .null?   then 0
+      else
+        nil
       end
     end
   end

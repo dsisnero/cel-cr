@@ -87,4 +87,83 @@ describe Cel::Value do
       cv.should be_a(Cel::CelNull)
     end
   end
+
+  describe "comparison" do
+    it "compares ints" do
+      (Cel::Value.int(1_i64) <=> Cel::Value.int(2_i64)).should eq(-1)
+      (Cel::Value.int(2_i64) <=> Cel::Value.int(1_i64)).should eq(1)
+      (Cel::Value.int(2_i64) <=> Cel::Value.int(2_i64)).should eq(0)
+    end
+
+    it "compares uints" do
+      (Cel::Value.uint(1_u64) <=> Cel::Value.uint(2_u64)).should eq(-1)
+      (Cel::Value.uint(2_u64) <=> Cel::Value.uint(1_u64)).should eq(1)
+    end
+
+    it "compares floats" do
+      (Cel::Value.float(1.0) <=> Cel::Value.float(2.0)).should eq(-1)
+      (Cel::Value.float(2.0) <=> Cel::Value.float(1.0)).should eq(1)
+      (Cel::Value.float(1.0) <=> Cel::Value.float(1.0)).should eq(0)
+    end
+
+    it "compares strings" do
+      (Cel::Value.string("a") <=> Cel::Value.string("b")).should eq(-1)
+    end
+
+    it "compares bools" do
+      (Cel::Value.bool(false) <=> Cel::Value.bool(true)).should eq(-1)
+      (Cel::Value.bool(true) <=> Cel::Value.bool(false)).should eq(1)
+    end
+
+    it "null equals null" do
+      (Cel::Value.null <=> Cel::Value.null).should eq(0)
+    end
+
+    it "cross-type: int compared to uint" do
+      (Cel::Value.int(1_i64) <=> Cel::Value.uint(2_u64)).should eq(-1)
+      (Cel::Value.int(3_i64) <=> Cel::Value.uint(2_u64)).should eq(1)
+    end
+
+    it "cross-type: int compared to float" do
+      (Cel::Value.int(1_i64) <=> Cel::Value.float(2.0)).should eq(-1)
+      (Cel::Value.int(2_i64) <=> Cel::Value.float(1.0)).should eq(1)
+      (Cel::Value.int(2_i64) <=> Cel::Value.float(2.0)).should eq(0)
+    end
+
+    it "cross-type equality: int == uint" do
+      (Cel::Value.int(1_i64) == Cel::Value.uint(1_u64)).should be_true
+      (Cel::Value.int(1_i64) == Cel::Value.uint(2_u64)).should be_false
+    end
+
+    it "cross-type equality: int == float" do
+      (Cel::Value.int(2_i64) == Cel::Value.float(2.0)).should be_true
+      (Cel::Value.int(2_i64) == Cel::Value.float(2.5)).should be_false
+    end
+  end
+
+  describe "#is_zero?" do
+    it "int 0 is zero" do
+      Cel::Value.int(0_i64).is_zero?.should be_true
+    end
+
+    it "int 5 is not zero" do
+      Cel::Value.int(5_i64).is_zero?.should be_false
+    end
+
+    it "null is zero" do
+      Cel::Value.null.is_zero?.should be_true
+    end
+
+    it "false is zero" do
+      Cel::Value.bool(false).is_zero?.should be_true
+    end
+
+    it "true is not zero" do
+      Cel::Value.bool(true).is_zero?.should be_false
+    end
+
+    it "empty string is zero" do
+      Cel::Value.string("").is_zero?.should be_true
+    end
+  end
 end

@@ -20,3 +20,8 @@ Naming/AccessorMethodName:
 Lint/NotNil:
   Excluded:
     - src/cel/ast.cr
+
+# is_zero? matches upstream Rust API name
+Naming/PredicateName:
+  Excluded:
+    - src/cel/value.cr

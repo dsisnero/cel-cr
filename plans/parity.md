@@ -30,7 +30,7 @@ Port expression AST nodes, source info, offsets, operators, and trait definition
 
 - **Modules:** `src/common/ast/`, `src/common/traits.rs`
 - **Tests:** None upstream (characterization needed)
-- [ ] Implemented
+- [x] Implemented
 
 ### 3. Object System (Values and Resolution)
 
@@ -38,7 +38,7 @@ Port the core CEL value resolution: `Value`, `ResolveResult`, arithmetic, compar
 
 - **Modules:** `src/objects.rs`
 - **Tests:** value comparison, arithmetic, indexing, short-circuit, optional, json, opaque
-- [ ] Implemented
+- [x] Partially implemented (ExecutionError, Value enum ported; resolve/arithmetic/comparison pending)
 
 ### 4. Parser
 
