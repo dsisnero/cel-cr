@@ -67,4 +67,11 @@ module Cel
     ADDER_TYPE | CONTAINER_TYPE | INDEXER_TYPE |
     ITERABLE_TYPE | SIZER_TYPE,
   )
+
+  MAP_TYPE = CelType.new(
+    Kind::Map,
+    "map",
+    CONTAINER_TYPE | INDEXER_TYPE |
+    ITERABLE_TYPE | SIZER_TYPE,
+  )
 end

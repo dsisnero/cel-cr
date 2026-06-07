@@ -11,6 +11,9 @@ require "./cel/cel_string"
 require "./cel/cel_bytes"
 require "./cel/cel_optional"
 require "./cel/cel_list"
+require "./cel/cel_map"
+require "./cel/ast"
+require "./cel/operators"
 
 module Cel
   VERSION = "0.1.0"

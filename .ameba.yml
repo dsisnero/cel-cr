@@ -15,3 +15,8 @@ Naming/QueryBoolMethods:
 Naming/AccessorMethodName:
   Excluded:
     - src/cel/**
+
+# not_nil! is safe here - pattern matches guarantee non-nil
+Lint/NotNil:
+  Excluded:
+    - src/cel/ast.cr

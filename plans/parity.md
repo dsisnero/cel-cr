@@ -22,7 +22,7 @@ Port the CEL type system: `bool`, `bytes`, `double`, `int`, `uint`, `string`, `l
 
 - **Modules:** `src/common/types/` (all), `src/common/value.rs`
 - **Tests:** bool::from, bool::type, int::compare, list::get/steal/try_into, string::try_into, value::cow, parameterized_type
-- [ ] Implemented
+- [x] Partially implemented (Bool, Null, Int, UInt, Double, String, Bytes, Optional, List done; Map, Duration, Timestamp pending)
 
 ### 2. AST and Operators
 
