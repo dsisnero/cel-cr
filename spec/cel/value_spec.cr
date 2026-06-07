@@ -166,4 +166,90 @@ describe Cel::Value do
       Cel::Value.string("").is_zero?.should be_true
     end
   end
+
+  describe "arithmetic" do
+    describe "#add" do
+      it "adds ints" do
+        result = Cel::Value.int(1_i64).add(Cel::Value.int(2_i64))
+        result.should be_a(Cel::Value)
+        result.as_i64.should eq(3_i64)
+      end
+
+      it "adds uints" do
+        result = Cel::Value.uint(1_u64).add(Cel::Value.uint(2_u64))
+        result.as_u64.should eq(3_u64)
+      end
+
+      it "adds floats" do
+        result = Cel::Value.float(1.5).add(Cel::Value.float(2.5))
+        result.as_f64.should eq(4.0)
+      end
+
+      it "concatenates strings" do
+        result = Cel::Value.string("hello").add(Cel::Value.string(" world"))
+        result.as_string.should eq("hello world")
+      end
+
+      it "returns error for incompatible types" do
+        expect_raises(Cel::ExecutionError) do
+          Cel::Value.int(1_i64).add(Cel::Value.string("x"))
+        end
+      end
+    end
+
+    describe "#sub" do
+      it "subtracts ints" do
+        result = Cel::Value.int(5_i64).sub(Cel::Value.int(3_i64))
+        result.as_i64.should eq(2_i64)
+      end
+
+      it "subtracts floats" do
+        result = Cel::Value.float(5.0).sub(Cel::Value.float(3.0))
+        result.as_f64.should eq(2.0)
+      end
+    end
+
+    describe "#mul" do
+      it "multiplies ints" do
+        result = Cel::Value.int(3_i64).mul(Cel::Value.int(4_i64))
+        result.as_i64.should eq(12_i64)
+      end
+
+      it "multiplies floats" do
+        result = Cel::Value.float(2.5).mul(Cel::Value.float(2.0))
+        result.as_f64.should eq(5.0)
+      end
+    end
+
+    describe "#div" do
+      it "divides ints" do
+        result = Cel::Value.int(10_i64).div(Cel::Value.int(2_i64))
+        result.as_i64.should eq(5_i64)
+      end
+
+      it "divides floats" do
+        result = Cel::Value.float(10.0).div(Cel::Value.float(4.0))
+        result.as_f64.should eq(2.5)
+      end
+
+      it "division by zero raises error" do
+        expect_raises(Cel::ExecutionError) do
+          Cel::Value.int(10_i64).div(Cel::Value.int(0_i64))
+        end
+      end
+    end
+
+    describe "#rem" do
+      it "remainder of ints" do
+        result = Cel::Value.int(10_i64).rem(Cel::Value.int(3_i64))
+        result.as_i64.should eq(1_i64)
+      end
+
+      it "remainder by zero raises error" do
+        expect_raises(Cel::ExecutionError) do
+          Cel::Value.int(10_i64).rem(Cel::Value.int(0_i64))
+        end
+      end
+    end
+  end
 end

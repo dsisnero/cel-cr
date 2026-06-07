@@ -104,5 +104,20 @@ module Cel
     def self.unsupported_key_type(value : String) : ExecutionError
       new(ExecutionErrorKind::UnsupportedKeyType, "Unable to use value '#{value}' as a key", {"value" => value})
     end
+
+    def self.unsupported_binary_operator(op : String, left : Value, right : Value) : ExecutionError
+      new(
+        ExecutionErrorKind::UnsupportedBinaryOperator,
+        "Unsupported binary operator '#{op}': #{left}, #{right}",
+        {"op" => op}
+      )
+    end
+
+    def self.unsupported_target_type(target : Value) : ExecutionError
+      new(
+        ExecutionErrorKind::UnsupportedTargetType,
+        "Invalid argument type: #{target}"
+      )
+    end
   end
 end

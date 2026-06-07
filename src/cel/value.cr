@@ -108,6 +108,20 @@ module Cel
       end
     end
 
+    def to_s(io : IO) : Nil
+      case @type
+      when .int?    then io << @i64_val
+      when .u_int?  then io << @u64_val
+      when .float?  then io << @f64_val
+      when .string? then io << @string_val.inspect
+      when .bool?   then io << @bool_val
+      when .null?   then io << "null"
+      when .bytes?  then io << "Bytes"
+      else
+        io << @type.to_s
+      end
+    end
+
     def ==(other : Value) : Bool
       return same_type_eq(other) if @type == other.@type
 
@@ -195,6 +209,95 @@ module Cel
       else
         nil
       end
+    end
+
+    def add(other : Value) : Value
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::Int}
+        Value.int(checked_i64_op("add", @i64_val, other.@i64_val) { |a, b| a &+ b })
+      when {ValueType::UInt, ValueType::UInt}
+        Value.uint(checked_u64_op("add", @u64_val, other.@u64_val) { |a, b| a &+ b })
+      when {ValueType::Float, ValueType::Float}
+        Value.float(@f64_val + other.@f64_val)
+      when {ValueType::String, ValueType::String}
+        Value.string(@string_val + other.@string_val)
+      else
+        raise ExecutionError.unsupported_binary_operator("add", self, other)
+      end
+    end
+
+    def sub(other : Value) : Value
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::Int}
+        Value.int(checked_i64_op("sub", @i64_val, other.@i64_val) { |a, b| a &- b })
+      when {ValueType::UInt, ValueType::UInt}
+        Value.uint(checked_u64_op("sub", @u64_val, other.@u64_val) { |a, b| a &- b })
+      when {ValueType::Float, ValueType::Float}
+        Value.float(@f64_val - other.@f64_val)
+      else
+        raise ExecutionError.unsupported_binary_operator("sub", self, other)
+      end
+    end
+
+    def mul(other : Value) : Value
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::Int}
+        Value.int(checked_i64_op("mul", @i64_val, other.@i64_val) { |a, b| a &* b })
+      when {ValueType::UInt, ValueType::UInt}
+        Value.uint(checked_u64_op("mul", @u64_val, other.@u64_val) { |a, b| a &* b })
+      when {ValueType::Float, ValueType::Float}
+        Value.float(@f64_val * other.@f64_val)
+      else
+        raise ExecutionError.unsupported_binary_operator("mul", self, other)
+      end
+    end
+
+    def div(other : Value) : Value
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::Int}
+        if other.@i64_val == 0
+          raise ExecutionError.division_by_zero(@i64_val.to_s)
+        end
+        Value.int(@i64_val // other.@i64_val)
+      when {ValueType::UInt, ValueType::UInt}
+        if other.@u64_val == 0
+          raise ExecutionError.division_by_zero(@u64_val.to_s)
+        end
+        Value.uint(@u64_val // other.@u64_val)
+      when {ValueType::Float, ValueType::Float}
+        Value.float(@f64_val / other.@f64_val)
+      else
+        raise ExecutionError.unsupported_binary_operator("div", self, other)
+      end
+    end
+
+    def rem(other : Value) : Value
+      case {@type, other.@type}
+      when {ValueType::Int, ValueType::Int}
+        if other.@i64_val == 0
+          raise ExecutionError.remainder_by_zero(@i64_val.to_s)
+        end
+        Value.int(@i64_val % other.@i64_val)
+      when {ValueType::UInt, ValueType::UInt}
+        if other.@u64_val == 0
+          raise ExecutionError.remainder_by_zero(@u64_val.to_s)
+        end
+        Value.uint(@u64_val % other.@u64_val)
+      else
+        raise ExecutionError.unsupported_binary_operator("rem", self, other)
+      end
+    end
+
+    private def checked_i64_op(op : String, a : Int64, b : Int64, & : Int64, Int64 -> Int64) : Int64
+      yield a, b
+    rescue ex : OverflowError
+      raise ExecutionError.overflow(op, a.to_s, b.to_s)
+    end
+
+    private def checked_u64_op(op : String, a : UInt64, b : UInt64, & : UInt64, UInt64 -> UInt64) : UInt64
+      yield a, b
+    rescue ex : OverflowError
+      raise ExecutionError.overflow(op, a.to_s, b.to_s)
     end
   end
 end
