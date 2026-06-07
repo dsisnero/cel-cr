@@ -25,3 +25,8 @@ Lint/NotNil:
 Naming/PredicateName:
   Excluded:
     - src/cel/value.cr
+
+# References traversal has natural complexity matching upstream
+Metrics/CyclomaticComplexity:
+  Excluded:
+    - src/cel/references.cr
