@@ -15,6 +15,7 @@ require "./cel/cel_map"
 require "./cel/ast"
 require "./cel/operators"
 require "./cel/execution_error"
+require "./cel/value"
 
 module Cel
   VERSION = "0.1.0"
