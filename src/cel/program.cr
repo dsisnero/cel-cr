@@ -65,8 +65,10 @@ module Cel
         inner = resolve_expr(call.args[0], ctx)
         return Value.bool(!inner.as_bool)
       when AST::CONDITIONAL
-        cond = resolve_expr(call.args[0], ctx)
-        return cond.as_bool ? resolve_expr(call.args[1], ctx) : resolve_expr(call.args[2], ctx)
+        target_expr = call.target
+        raise ExecutionError.no_such_overload if target_expr.nil?
+        cond = resolve_expr(target_expr, ctx)
+        return cond.as_bool ? resolve_expr(call.args[0], ctx) : resolve_expr(call.args[1], ctx)
       end
 
       # Eager evaluation for remaining operators

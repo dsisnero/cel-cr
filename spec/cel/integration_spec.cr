@@ -130,5 +130,30 @@ describe "Integration" do
       result = test_script("'abc'.matches('^[0-9]*$')")
       result.as_bool.should be_false
     end
+
+    it "cannot index into string" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("str", "foobar")
+      expect_raises(Cel::ExecutionError) do
+        test_script("str[0]", ctx)
+      end
+    end
+
+    it "size of map" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("m", {"a" => 1_i64, "b" => 2_i64})
+      result = test_script("m.size()", ctx)
+      result.should eq(Cel::Value.int(2_i64))
+    end
+
+    it "nested arithmetic" do
+      result = test_script("2 * (3 + 4)")
+      result.should eq(Cel::Value.int(14_i64))
+    end
+
+    it "ternary conditional" do
+      result = test_script("true ? 1 : 2")
+      result.should eq(Cel::Value.int(1_i64))
+    end
   end
 end
