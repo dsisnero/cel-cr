@@ -1,6 +1,27 @@
 require "../spec_helper"
 require "../../src/cel/parser/cel_parser"
 
+private def assert_output(script : String, expected : Cel::Value, ctx = Cel::Context.default)
+  result = test_script(script, ctx)
+  result.should eq(expected), "Script '#{script}' expected #{expected} but got #{result}"
+end
+
+private def assert_true(script : String, ctx = Cel::Context.default)
+  result = test_script(script, ctx)
+  result.as_bool.should be_true, "Script '#{script}' expected true but got #{result}"
+end
+
+private def assert_false(script : String, ctx = Cel::Context.default)
+  result = test_script(script, ctx)
+  result.as_bool.should be_false, "Script '#{script}' expected false but got #{result}"
+end
+
+private def assert_error(script : String, ctx = Cel::Context.default)
+  expect_raises(Cel::ExecutionError) do
+    test_script(script, ctx)
+  end
+end
+
 private def compile(source : String) : Cel::Program
   Cel::ParserHelpers.clear!
   lexer = CelParserLexer.new(source)
@@ -236,6 +257,46 @@ describe "Integration" do
       end
       result = test_script("double(x) == 20", ctx)
       result.as_bool.should be_true
+    end
+  end
+
+  describe "upstream parity tests" do
+    it "size of list" do
+      assert_output("size([1, 2, 3])", Cel::Value.int(3_i64))
+    end
+
+    it "size of nested list" do
+      assert_output("size([size([42]), 2, 3])", Cel::Value.int(3_i64))
+    end
+
+    it "size of empty list is not 3" do
+      assert_false("size([]) == 3")
+    end
+
+    it "variable attribute traversal" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", {"bar" => 1_i64})
+      assert_true("foo.bar == 1", ctx)
+    end
+
+    it "index into array" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [1_i64, 2_i64, 3_i64])
+      assert_true("arr[0] == 1", ctx)
+    end
+
+    it "cannot index into string" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("str", "foobar")
+      assert_error("str[0]", ctx)
+    end
+
+    it "undeclared reference error" do
+      assert_error("missing == 1")
+    end
+
+    it "undeclared function error" do
+      assert_error("missing(1)")
     end
   end
 end
