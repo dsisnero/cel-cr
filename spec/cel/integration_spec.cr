@@ -28,7 +28,9 @@ private def compile(source : String) : Cel::Program
   parser = CelParser.new
   status = parser.parse(lexer)
   status.should eq(0), "Parse failed: #{source}"
-  Cel::Program.new(Cel::ParserHelpers.parse_result)
+  expr = Cel::ParserHelpers.parse_result
+  expanded = Cel::MacroExpander.expand(expr)
+  Cel::Program.new(expanded)
 end
 
 private def test_script(script : String, ctx = Cel::Context.default) : Cel::Value
@@ -343,6 +345,20 @@ describe "Integration" do
     it "bytes conversion from string" do
       result = test_script("bytes('hello')")
       result.type_of.should eq(Cel::ValueType::Bytes)
+    end
+
+    it "has() macro for field presence" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", {"bar" => 1_i64})
+      result = test_script("has(foo.bar)", ctx)
+      result.as_bool.should be_true
+    end
+
+    it "has() macro returns false for missing field" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", {"bar" => 1_i64})
+      result = test_script("has(foo.baz)", ctx)
+      result.as_bool.should be_false
     end
   end
 end

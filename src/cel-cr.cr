@@ -23,6 +23,7 @@ require "./cel/context"
 require "./cel/builtins"
 require "./cel/serializer"
 require "./cel/duration"
+require "./cel/macros"
 require "./cel/program"
 
 module Cel

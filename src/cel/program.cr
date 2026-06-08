@@ -185,6 +185,9 @@ module Cel
       case operand.type_of
       when ValueType::Map
         if entries = operand.map_entries
+          if sel.test
+            return Value.bool(entries.has_key?(sel.field))
+          end
           if val = entries[sel.field]?
             return val
           end
