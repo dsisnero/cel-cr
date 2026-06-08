@@ -478,5 +478,25 @@ describe "Integration" do
     it "nested ternary" do
       assert_output("true ? (false ? 1 : 2) : 3", Cel::Value.int(2_i64))
     end
+
+    it "heterogeneous compare: int < uint" do
+      assert_true("1 < uint(2)")
+    end
+
+    it "heterogeneous compare: int < float" do
+      assert_true("1 < 1.1")
+    end
+
+    it "heterogeneous compare: uint > negative int" do
+      assert_true("uint(0) > -10")
+    end
+
+    it "float compare equality" do
+      assert_true("1.0 == 1.0")
+    end
+
+    it "float compare ordering" do
+      assert_true("1.0 < 2.0")
+    end
   end
 end
