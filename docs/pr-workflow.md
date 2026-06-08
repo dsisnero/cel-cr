@@ -3,18 +3,22 @@
 ## Before Submitting
 
 1. Run all quality gates:
+
    ```bash
    make format && make lint && make test
    ```
+
    All three must pass. Current baseline: **311 specs, 0 failures, 0 lint issues**.
 
 2. Verify the generated parser is up to date:
+
    ```bash
    crystal run lib/lrama/src/lrama/main.cr -- \
      src/cel/parser/cel.y -o src/cel/parser/cel_parser.cr
    ```
 
 3. Check parity manifests if porting upstream code:
+
    ```bash
    ./scripts/check_port_inventory.sh . plans/inventory/rust_port_inventory.tsv vendor/cel-rust/cel rust
    ```
@@ -29,7 +33,7 @@ Format: `port: <feature name>`
 
 Include a bullet list of what was implemented:
 
-```
+```text
 port: Cross-type numeric arithmetic
 
 - Add cross-type add: int+float, float+int, int+uint, uint+int
@@ -41,6 +45,7 @@ port: Cross-type numeric arithmetic
 ## PR Description
 
 Include:
+
 - Which upstream modules were ported
 - Any intentional divergences and rationale
 - Test coverage status (before/after spec count)

@@ -2,11 +2,16 @@
 
 ## Overview
 
-cel-cr is a Crystal port of the [cel-rust](https://github.com/cel-rust/cel-rust) CEL interpreter. It parses CEL expressions using a **[lrama.cr](https://github.com/dsisnero/lrama.cr)** LALR parser, builds an AST, and evaluates expressions against a user-provided context.
+cel-cr is a Crystal port of the
+[cel-rust](https://github.com/cel-rust/cel-rust) CEL interpreter. It parses
+CEL expressions using a **[lrama.cr](https://github.com/dsisnero/lrama.cr)**
+LALR parser, builds an AST, and evaluates expressions against a user-provided
+context.
 
 ## Module Map
 
 ### Core Type System
+
 | File | Purpose |
 |------|---------|
 | `src/cel/kind.cr` | `Kind` enum — 20 CEL type kinds (Bool, Int, Map, etc.) |
@@ -15,6 +20,7 @@ cel-cr is a Crystal port of the [cel-rust](https://github.com/cel-rust/cel-rust)
 | `src/cel/cel_value.cr` | Abstract `CelValue` base class for all type-level values |
 
 ### Concrete Types
+
 | File | Wraps | Supports |
 |------|-------|----------|
 | `src/cel/cel_bool.cr` | `Bool` | Comparison, negation |
@@ -29,18 +35,21 @@ cel-cr is a Crystal port of the [cel-rust](https://github.com/cel-rust/cel-rust)
 | `src/cel/cel_optional.cr` | `CelValue?` | `of`, `none`, `map` |
 
 ### Runtime Value
+
 | File | Purpose |
 |------|---------|
 | `src/cel/value.cr` | `Value` class — runtime value with all 10 CEL kinds. Stores `Hash(String,Value)` for maps and `Array(Value)` for lists. Handles cross-type comparison/arithmetic, JSON serialization, and to_s display. |
 | `src/cel/execution_error.cr` | `ExecutionErrorKind` enum (22 variants) + `ExecutionError` exception class with factory methods matching upstream names. |
 
 ### AST
+
 | File | Purpose |
 |------|---------|
 | `src/cel/ast.cr` | `Expr`, `IdedExpr`, `CallExpr`, `SelectExpr`, `ListExpr`, `MapExpr`, `ComprehensionExpr`, `LiteralValue`, `SourceInfo`, `OffsetRange`, `EntryExpr`, `StructExpr`, `Ast` — 13 node types |
 | `src/cel/operators.cr` | Operator constants (`ADD`, `MULTIPLY`, `EQUALS`, ...), macro names (`HAS`, `EXISTS`, ...), `find_operator` |
 
 ### Parser
+
 | File | Purpose |
 |------|---------|
 | `src/cel/parser/cel.y` | LALR grammar for lrama.cr — 30+ expression types, 20+ token types, full CEL syntax |
@@ -49,6 +58,7 @@ cel-cr is a Crystal port of the [cel-rust](https://github.com/cel-rust/cel-rust)
 | `src/cel/parser/cel_parser.cr` | Generated parser (git-ignored, regenerated via lrama) |
 
 ### Execution Engine
+
 | File | Purpose |
 |------|---------|
 | `src/cel/program.cr` | `Program` — `compile`/`execute`/`references`. Contains `resolve_expr`, `resolve_call`, `resolve_select`, `resolve_list`, `resolve_map`, `resolve_comprehension`, `resolve_index`, `build_func_name`, `dispatch_function`. Short-circuit handling for `&&`, `||`, ternary. |

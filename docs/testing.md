@@ -30,6 +30,7 @@ crystal spec spec/cel/integration_spec.cr
 ## Test Patterns
 
 ### Compile + Execute
+
 ```crystal
 private def compile(source : String) : Cel::Program
   Cel::Program.compile(source)
@@ -42,6 +43,7 @@ end
 ```
 
 ### Assert Helpers (in integration_spec.cr)
+
 ```crystal
 private def assert_output(script, expected : Cel::Value, ctx = Cel::Context.default)
 private def assert_true(script, ctx = Cel::Context.default)
@@ -50,6 +52,7 @@ private def assert_error(script, ctx = Cel::Context.default)
 ```
 
 ### Parser Tests
+
 ```crystal
 private def parse(source : String) : Cel::AST::IdedExpr
   Cel::ParserHelpers.clear!

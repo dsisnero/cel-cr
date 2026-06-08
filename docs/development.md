@@ -25,7 +25,7 @@ make test
 
 ## Project Structure
 
-```
+```text
 src/cel/          # Crystal source (27 files)
 spec/cel/         # Crystal specs (14 spec files)
 vendor/cel-rust/  # Upstream source-of-truth (git submodule, v0.13.0)

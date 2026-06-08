@@ -1,4 +1,4 @@
-.PHONY: install update format lint test clean
+.PHONY: install update format lint test clean fmt-docs
 
 install:
 	shards install
@@ -11,6 +11,9 @@ format:
 
 lint:
 	ameba src spec
+
+fmt-docs:
+	rumdl fmt docs/
 
 test:
 	crystal spec
