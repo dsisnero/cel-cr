@@ -3,7 +3,7 @@ module Cel
     alias Func = Value, Value? -> Value
 
     def self.size(target : Value, arg : Value?) : Value
-      size_val = target
+      size_val = target.type_of == ValueType::Null ? (arg || Value.null) : target
       count = case size_val.type_of
               when ValueType::String then size_val.as_string.size
               when ValueType::Bytes  then size_val.as_bytes.size
@@ -12,6 +12,26 @@ module Cel
                 raise ExecutionError.function_error("size", "cannot determine size of #{size_val.type_of}")
               end
       Value.int(count.to_i64)
+    end
+
+    def self.max(target : Value, arg : Value?) : Value
+      a = target.type_of == ValueType::Null ? arg : target
+      b = arg
+      if a.nil? || b.nil?
+        raise ExecutionError.function_error("max", "requires two arguments")
+      end
+      cmp = a <=> b
+      Value.int(cmp == -1 ? b.as_i64 : a.as_i64)
+    end
+
+    def self.min(target : Value, arg : Value?) : Value
+      a = target.type_of == ValueType::Null ? arg : target
+      b = arg
+      if a.nil? || b.nil?
+        raise ExecutionError.function_error("min", "requires two arguments")
+      end
+      cmp = a <=> b
+      Value.int(cmp == -1 ? a.as_i64 : b.as_i64)
     end
 
     def self.contains(target : Value, arg : Value?) : Value
@@ -113,6 +133,8 @@ module Cel
       "uint"       => ->uint_convert(Value, Value?),
       "double"     => ->double_convert(Value, Value?),
       "bytes"      => ->bytes_convert(Value, Value?),
+      "max"        => ->max(Value, Value?),
+      "min"        => ->min(Value, Value?),
     }
 
     def self.dispatch(name : String, target : Value?, arg : Value?) : Value?

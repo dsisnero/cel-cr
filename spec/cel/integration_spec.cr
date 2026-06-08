@@ -1,0 +1,105 @@
+require "../spec_helper"
+require "../../src/cel/parser/cel_parser"
+
+private def compile(source : String) : Cel::Program
+  Cel::ParserHelpers.clear!
+  lexer = CelParserLexer.new(source)
+  parser = CelParser.new
+  status = parser.parse(lexer)
+  status.should eq(0), "Parse failed: #{source}"
+  Cel::Program.new(Cel::ParserHelpers.parse_result)
+end
+
+private def test_script(script : String, ctx = Cel::Context.default) : Cel::Value
+  program = compile(script)
+  program.execute(ctx)
+end
+
+describe "Integration" do
+  describe "simple expressions" do
+    it "parses and executes addition" do
+      result = test_script("1 + 1")
+      result.should eq(Cel::Value.int(2_i64))
+    end
+
+    it "evaluates size of list" do
+      result = test_script("3 == 3")
+      result.as_bool.should be_true
+    end
+  end
+
+  describe "variables" do
+    it "resolves variable from context" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", 42_i64)
+      result = test_script("foo", ctx)
+      result.should eq(Cel::Value.int(42_i64))
+    end
+
+    it "evaluates comparison with variable" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", 42_i64)
+      result = test_script("foo == 42", ctx)
+      result.as_bool.should be_true
+    end
+
+    it "evaluates string size function" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("str", "foobar")
+      result = test_script("str.size()", ctx)
+      result.should eq(Cel::Value.int(6_i64))
+    end
+  end
+
+  describe "execution errors" do
+    it "raises for undeclared reference" do
+      expect_raises(Cel::ExecutionError, "Undeclared reference to 'missing'") do
+        test_script("missing == 1")
+      end
+    end
+
+    it "raises for undeclared function" do
+      expect_raises(Cel::ExecutionError, "Undeclared reference to 'noSuchFunc'") do
+        test_script("noSuchFunc(1)")
+      end
+    end
+
+    it "raises for undeclared method" do
+      expect_raises(Cel::ExecutionError) do
+        test_script("1.nonExistent()")
+      end
+    end
+  end
+
+  describe "built-in functions" do
+    it "max of two ints" do
+      result = test_script("max(3, 5)")
+      result.should eq(Cel::Value.int(5_i64))
+    end
+
+    it "min of two ints" do
+      result = test_script("min(3, 5)")
+      result.should eq(Cel::Value.int(3_i64))
+    end
+
+    it "size of string literal" do
+      result = test_script("'hello'.size()")
+      result.should eq(Cel::Value.int(5_i64))
+    end
+
+    it "startsWith" do
+      result = test_script("'hello'.startsWith('he')")
+      result.as_bool.should be_true
+    end
+
+    it "endsWith" do
+      result = test_script("'hello'.endsWith('lo')")
+      result.as_bool.should be_true
+    end
+
+    it "contains" do
+      result = test_script("'hello'.contains('ell')")
+      result.as_bool.should be_true
+    end
+  end
+end
