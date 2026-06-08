@@ -503,5 +503,17 @@ describe "Integration" do
       # false && (1/0) should not evaluate division by zero
       assert_false("false && (1 / 0)")
     end
+
+    it "exists_one matches exactly one element" do
+      assert_true("[1, 2, 3].exists_one(v, v > 2)")
+    end
+
+    it "exists_one returns false when none match" do
+      assert_false("[1, 2, 3].exists_one(v, v > 5)")
+    end
+
+    it "exists_one returns false when multiple match" do
+      assert_false("[1, 2, 3].exists_one(v, v > 0)")
+    end
   end
 end

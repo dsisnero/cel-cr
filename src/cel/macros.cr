@@ -90,10 +90,12 @@ module Cel
       accu_var = "@result"
 
       init = case name
-             when "exists", "exists_one", "filter", "map"
+             when "exists", "filter", "map"
                AST::Expr.list(AST::ListExpr.of([] of AST::IdedExpr))
              when "all"
                AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
+             when "exists_one", "existsOne"
+               AST::Expr.literal(AST::LiteralValue.int(CelInt.new(0_i64)))
              else
                AST::Expr.list(AST::ListExpr.of([] of AST::IdedExpr))
              end
@@ -113,7 +115,15 @@ module Cel
                     AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
                   end
 
-      result = AST::Expr.ident(accu_var)
+      result = case name
+               when "exists_one", "existsOne"
+                 AST::Expr.call(AST::CallExpr.new(AST::EQUALS, args: [
+                   ided(AST::Expr.ident(accu_var)),
+                   ided(AST::Expr.literal(AST::LiteralValue.int(CelInt.new(1_i64)))),
+                 ] of AST::IdedExpr))
+               else
+                 AST::Expr.ident(accu_var)
+               end
 
       step = case name
              when "exists"
@@ -135,12 +145,19 @@ module Cel
                AST::Expr.call(AST::CallExpr.new(AST::CONDITIONAL,
                  target: pred_or_func.not_nil!,
                  args: [add_call, ided(AST::Expr.ident(accu_var))] of AST::IdedExpr))
+             when "exists_one", "existsOne"
+               add_one = ided(AST::Expr.call(AST::CallExpr.new(AST::ADD, args: [
+                 ided(AST::Expr.ident(accu_var)),
+                 ided(AST::Expr.literal(AST::LiteralValue.int(CelInt.new(1_i64)))),
+               ] of AST::IdedExpr)))
+               AST::Expr.call(AST::CallExpr.new(AST::CONDITIONAL,
+                 target: pred_or_func.not_nil!,
+                 args: [add_one, ided(AST::Expr.ident(accu_var))] of AST::IdedExpr))
              when "map"
-               add_call = AST::Expr.call(AST::CallExpr.new(AST::ADD, args: [
+               AST::Expr.call(AST::CallExpr.new(AST::ADD, args: [
                  ided(AST::Expr.ident(accu_var)),
                  ided(AST::Expr.list(AST::ListExpr.of([pred_or_func.not_nil!]))),
                ] of AST::IdedExpr))
-               add_call.as(AST::Expr)
              else
                pred_or_func.try(&.expr) || AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(false)))
              end
