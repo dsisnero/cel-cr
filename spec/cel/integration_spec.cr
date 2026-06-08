@@ -298,5 +298,14 @@ describe "Integration" do
     it "undeclared function error" do
       assert_error("missing(1)")
     end
+
+    it "optional.of wraps value" do
+      assert_output("optional.of(42)", Cel::Value.int(42_i64))
+    end
+
+    it "optional.none returns null" do
+      result = test_script("optional.none()")
+      result.type_of.should eq(Cel::ValueType::Null)
+    end
   end
 end

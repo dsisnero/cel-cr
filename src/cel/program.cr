@@ -51,8 +51,11 @@ module Cel
     end
 
     private def resolve_call(call : AST::CallExpr, ctx : Context) : Value
-      # Short-circuit logical operators - evaluate lazily
-      case call.func_name
+      # Determine the effective function name (handles dotted names like optional.of)
+      func_name = build_func_name(call, ctx)
+
+      # Short-circuit logical operators
+      case func_name
       when AST::LOGICAL_AND
         left = resolve_expr(call.args[0], ctx)
         return Value.bool(false) unless left.as_bool
@@ -74,10 +77,16 @@ module Cel
       end
 
       # Eager evaluation for remaining operators
-      target = call.target.try { |trgt| resolve_expr(trgt, ctx) }
+      target = if tgt = call.target
+                 begin
+                   resolve_expr(tgt, ctx)
+                 rescue ex : ExecutionError
+                   nil
+                 end
+               end
       args = call.args.map { |a| resolve_expr(a, ctx) }
 
-      case call.func_name
+      case func_name
       when AST::ADD        then args[0].add(args[1])
       when AST::SUBTRACT   then args[0].sub(args[1])
       when AST::MULTIPLY   then args[0].mul(args[1])
@@ -117,25 +126,41 @@ module Cel
           raise ExecutionError.no_such_overload
         end
       else
-        # Check context functions first, then builtins
-        if target
-          if func = ctx.get_function(call.func_name)
-            func.call(target, args[0]?)
-          elsif result = Builtins.dispatch(call.func_name, target, args[0]?)
-            result
-          else
-            raise ExecutionError.undeclared_reference(call.func_name)
-          end
-        else
-          if func = ctx.get_function(call.func_name)
-            func.call(args[0]? || Value.null, args[1]?)
-          elsif result = Builtins.dispatch(call.func_name, args[0]?, args[1]?)
-            result
-          else
-            raise ExecutionError.undeclared_reference(call.func_name)
-          end
+        dispatch_function(func_name, target, args, ctx)
+      end
+    end
+
+    # Build the effective function name, handling dotted names like optional.of
+    private def build_func_name(call : AST::CallExpr, ctx : Context) : String
+      if (target = call.target) && (target_name = target.expr.ident)
+        combined = "#{target_name}.#{call.func_name}"
+        return combined if ctx.get_function(combined) || Builtins.dispatch(combined, Value.null, nil)
+        # If combined doesn't exist, check if target is a variable
+        if ctx.get_variable(target_name)
+          return call.func_name
+        end
+        # Not a variable either - raise undeclared
+        raise ExecutionError.undeclared_reference(target_name)
+      end
+      call.func_name
+    end
+
+    private def dispatch_function(func_name : String, target : Value?, args : Array(Value), ctx : Context) : Value
+      # Context functions first, then builtins
+      if target
+        if func = ctx.get_function(func_name)
+          return func.call(target, args[0]?)
+        elsif result = Builtins.dispatch(func_name, target, args[0]?)
+          return result
+        end
+      else
+        if func = ctx.get_function(func_name)
+          return func.call(args[0]? || Value.null, args[1]?)
+        elsif result = Builtins.dispatch(func_name, args[0]? || Value.null, args[1]?)
+          return result
         end
       end
+      raise ExecutionError.undeclared_reference(func_name)
     end
 
     private def resolve_select(sel : AST::SelectExpr, ctx : Context) : Value
@@ -188,10 +213,7 @@ module Cel
       when ValueType::Map
         entries = target.map_entries
         raise ExecutionError.no_such_overload if entries.nil?
-        key = case index.type_of
-              when ValueType::String then index.as_string
-              else                        index.as_string
-              end
+        key = index.as_string
         entries[key]? || raise ExecutionError.no_such_key(key)
       else
         raise ExecutionError.no_such_overload
