@@ -13,6 +13,18 @@ module Cel
       new(kind, name)
     end
 
+    def self.new_list_type(param : CelType) : CelType
+      new(Kind::List, "list", parameters: [param])
+    end
+
+    def self.new_map_type(key_param : CelType, val_param : CelType) : CelType
+      new(Kind::Map, "map", parameters: [key_param, val_param])
+    end
+
+    def self.new_opaque_type(name : String) : CelType
+      new(Kind::Opaque, name)
+    end
+
     def has_trait?(t : UInt16) : Bool
       (@trait_mask & t) == t
     end
