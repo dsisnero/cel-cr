@@ -527,5 +527,14 @@ describe "Integration" do
     it "optional.value unwraps value" do
       assert_output("optional.of(42).value()", Cel::Value.int(42_i64))
     end
+
+    it "optional.ofNonZeroValue on non-zero returns value" do
+      assert_output("optional.ofNonZeroValue(42)", Cel::Value.int(42_i64))
+    end
+
+    it "optional.ofNonZeroValue on zero returns null" do
+      result = test_script("optional.ofNonZeroValue(0)")
+      result.type_of.should eq(Cel::ValueType::Null)
+    end
   end
 end

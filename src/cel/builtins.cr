@@ -46,6 +46,11 @@ module Cel
       val
     end
 
+    def self.optional_of_non_zero_value(target : Value, arg : Value?) : Value
+      val = arg || target
+      val.is_zero? ? Value.null : val
+    end
+
     def self.optional_none(target : Value, arg : Value?) : Value
       Value.null
     end
@@ -176,24 +181,25 @@ module Cel
     end
 
     FUNCTION_REGISTRY = {
-      "size"          => ->size(Value, Value?),
-      "contains"      => ->contains(Value, Value?),
-      "startsWith"    => ->starts_with(Value, Value?),
-      "endsWith"      => ->ends_with(Value, Value?),
-      "string"        => ->string_convert(Value, Value?),
-      "int"           => ->int_convert(Value, Value?),
-      "uint"          => ->uint_convert(Value, Value?),
-      "double"        => ->double_convert(Value, Value?),
-      "bytes"         => ->bytes_convert(Value, Value?),
-      "max"           => ->max(Value, Value?),
-      "min"           => ->min(Value, Value?),
-      "matches"       => ->matches(Value, Value?),
-      "duration"      => ->duration(Value, Value?),
-      "optional.of"   => ->optional_of(Value, Value?),
-      "optional.none" => ->optional_none(Value, Value?),
-      "hasValue"      => ->optional_has_value(Value, Value?),
-      "value"         => ->optional_value(Value, Value?),
-      "timestamp"     => ->timestamp(Value, Value?),
+      "size"                    => ->size(Value, Value?),
+      "contains"                => ->contains(Value, Value?),
+      "startsWith"              => ->starts_with(Value, Value?),
+      "endsWith"                => ->ends_with(Value, Value?),
+      "string"                  => ->string_convert(Value, Value?),
+      "int"                     => ->int_convert(Value, Value?),
+      "uint"                    => ->uint_convert(Value, Value?),
+      "double"                  => ->double_convert(Value, Value?),
+      "bytes"                   => ->bytes_convert(Value, Value?),
+      "max"                     => ->max(Value, Value?),
+      "min"                     => ->min(Value, Value?),
+      "matches"                 => ->matches(Value, Value?),
+      "duration"                => ->duration(Value, Value?),
+      "optional.of"             => ->optional_of(Value, Value?),
+      "optional.none"           => ->optional_none(Value, Value?),
+      "optional.ofNonZeroValue" => ->optional_of_non_zero_value(Value, Value?),
+      "hasValue"                => ->optional_has_value(Value, Value?),
+      "value"                   => ->optional_value(Value, Value?),
+      "timestamp"               => ->timestamp(Value, Value?),
     }
 
     def self.dispatch(name : String, target : Value?, arg : Value?) : Value?
