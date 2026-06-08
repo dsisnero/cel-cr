@@ -49,6 +49,7 @@ module Cel
     end
 
     private def resolve_call(call : AST::CallExpr, ctx : Context) : Value
+      target = call.target.try { |trgt| resolve_expr(trgt, ctx) }
       args = call.args.map { |a| resolve_expr(a, ctx) }
 
       case call.func_name
@@ -88,7 +89,20 @@ module Cel
       when AST::OPT_INDEX
         raise ExecutionError.no_such_overload
       else
-        raise ExecutionError.undeclared_reference(call.func_name)
+        # Dispatch to built-in functions
+        if target
+          if result = Builtins.dispatch(call.func_name, target, args[0]?)
+            result
+          else
+            raise ExecutionError.undeclared_reference(call.func_name)
+          end
+        else
+          if result = Builtins.dispatch(call.func_name, args[0]?, args[1]?)
+            result
+          else
+            raise ExecutionError.undeclared_reference(call.func_name)
+          end
+        end
       end
     end
 

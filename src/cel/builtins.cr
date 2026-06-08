@@ -1,0 +1,128 @@
+module Cel
+  module Builtins
+    alias Func = Value, Value? -> Value
+
+    def self.size(target : Value, arg : Value?) : Value
+      size_val = target
+      count = case size_val.type_of
+              when ValueType::String then size_val.as_string.size
+              when ValueType::Bytes  then size_val.as_bytes.size
+              when ValueType::Int    then size_val.as_i64.to_s.size
+              else
+                raise ExecutionError.function_error("size", "cannot determine size of #{size_val.type_of}")
+              end
+      Value.int(count.to_i64)
+    end
+
+    def self.contains(target : Value, arg : Value?) : Value
+      return Value.bool(false) if arg.nil?
+      result = case target.type_of
+               when ValueType::String
+                 target.as_string.includes?(arg.as_string)
+               when ValueType::Bytes
+                 # Search for bytes pattern
+                 target_bytes = target.as_bytes
+                 arg_bytes = arg.as_bytes
+                 target_bytes.each_cons(arg_bytes.size).any? { |win| win == arg_bytes }
+               else
+                 false
+               end
+      Value.bool(result)
+    end
+
+    def self.starts_with(target : Value, arg : Value?) : Value
+      return Value.bool(false) if arg.nil?
+      Value.bool(target.as_string.starts_with?(arg.as_string))
+    end
+
+    def self.ends_with(target : Value, arg : Value?) : Value
+      return Value.bool(false) if arg.nil?
+      Value.bool(target.as_string.ends_with?(arg.as_string))
+    end
+
+    def self.string_convert(target : Value, arg : Value?) : Value
+      val = target
+      Value.string(case val.type_of
+      when ValueType::String then val.as_string
+      when ValueType::Int    then val.as_i64.to_s
+      when ValueType::UInt   then val.as_u64.to_s
+      when ValueType::Float  then val.as_f64.to_s
+      when ValueType::Bytes  then String.new(val.as_bytes)
+      else
+        raise ExecutionError.function_error("string", "cannot convert to string")
+      end)
+    end
+
+    def self.int_convert(target : Value, arg : Value?) : Value
+      val = target
+      i = case val.type_of
+          when ValueType::String then val.as_string.to_i64
+          when ValueType::Int    then val.as_i64
+          when ValueType::UInt   then val.as_u64.to_i64
+          when ValueType::Float  then val.as_f64.to_i64
+          when ValueType::Bool   then (val.as_bool ? 1_i64 : 0_i64)
+          else
+            raise ExecutionError.function_error("int", "cannot convert to int")
+          end
+      Value.int(i)
+    end
+
+    def self.uint_convert(target : Value, arg : Value?) : Value
+      val = target
+      u = case val.type_of
+          when ValueType::String then val.as_string.to_u64
+          when ValueType::Int    then val.as_i64.to_u64
+          when ValueType::UInt   then val.as_u64
+          when ValueType::Float  then val.as_f64.to_u64
+          else
+            raise ExecutionError.function_error("uint", "cannot convert to uint")
+          end
+      Value.uint(u)
+    end
+
+    def self.double_convert(target : Value, arg : Value?) : Value
+      val = target
+      f = case val.type_of
+          when ValueType::String then val.as_string.to_f64
+          when ValueType::Int    then val.as_i64.to_f64
+          when ValueType::UInt   then val.as_u64.to_f64
+          when ValueType::Float  then val.as_f64
+          else
+            raise ExecutionError.function_error("double", "cannot convert to double")
+          end
+      Value.float(f)
+    end
+
+    def self.bytes_convert(target : Value, arg : Value?) : Value
+      val = target
+      Value.bytes(case val.type_of
+      when ValueType::Bytes  then val.as_bytes
+      when ValueType::String then val.as_string.to_slice
+      else
+        raise ExecutionError.function_error("bytes", "cannot convert to bytes")
+      end)
+    end
+
+    FUNCTION_REGISTRY = {
+      "size"       => ->size(Value, Value?),
+      "contains"   => ->contains(Value, Value?),
+      "startsWith" => ->starts_with(Value, Value?),
+      "endsWith"   => ->ends_with(Value, Value?),
+      "string"     => ->string_convert(Value, Value?),
+      "int"        => ->int_convert(Value, Value?),
+      "uint"       => ->uint_convert(Value, Value?),
+      "double"     => ->double_convert(Value, Value?),
+      "bytes"      => ->bytes_convert(Value, Value?),
+    }
+
+    def self.dispatch(name : String, target : Value?, arg : Value?) : Value?
+      func = FUNCTION_REGISTRY[name]?
+      return nil unless func
+      func.call(target || Value.null, arg)
+    rescue ex : ExecutionError
+      raise ex
+    rescue ex
+      raise ExecutionError.function_error(name, ex.message || "unknown error")
+    end
+  end
+end

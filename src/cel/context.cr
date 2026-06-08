@@ -16,6 +16,10 @@ module Cel
       new
     end
 
+    def self.default : Context
+      new
+    end
+
     def new_inner_scope : Context
       Context.new(parent: self)
     end

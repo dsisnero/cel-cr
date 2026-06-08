@@ -61,6 +61,7 @@ def binop(op : String, left : Int32 | Int64, right : Int32 | Int64) : Int32
 end
 
 def extract_args(node : Cel::AST::IdedExpr) : Array(Cel::AST::IdedExpr)
+  # Args are stored in a ListExpr
   node.expr.list.try(&.elements) || [node]
 end
 
@@ -123,6 +124,8 @@ end
 
   token STRING_LIT /'[^']*'/ slice
   token STRING_LIT /\"[^\"]*\"/ slice
+  token BYTES_LIT /[bB]'[^']*'/ slice
+  token BYTES_LIT /[bB]\"[^\"]*\"/ slice
   token FLOAT_LIT /[0-9]+[.][0-9]+/ slice
   token INT_LIT /[0-9]+/ int
   token UINT_LIT /[0-9]+[uU]/ slice
@@ -245,14 +248,18 @@ primary : IDENTIFIER
 
 expr_list : expr
             {
-              $$ = sid(Cel::AST::Expr.call(Cel::AST::CallExpr.new("__args__", args: [get($1)])))
+              # Store single arg wrapped in a list marker
+              arg_node = get($1)
+              list_node = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of([arg_node])))
+              $$ = list_node
             }
           | expr_list COMMA expr
             {
               prev = get($1)
-              prev_args = prev.expr.call.try(&.args) || [get($3)]
-              all_args = prev_args + [get($3)]
-              $$ = sid(Cel::AST::Expr.call(Cel::AST::CallExpr.new("__args__", args: all_args)))
+              prev_elems = prev.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr
+              new_elems = prev_elems + [get($3)]
+              new_node = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of(new_elems)))
+              $$ = new_node
             }
           ;
 
@@ -284,6 +291,14 @@ literal : INT_LIT
              raw = s($1)
              val = raw[1...raw.size - 1]
              lit = Cel::AST::LiteralValue.string(::Cel::CelString.new(val))
+             $$ = sid(Cel::AST::Expr.literal(lit))
+           }
+        | BYTES_LIT
+           {
+             raw = s($1)
+             # Remove b/B prefix and quotes
+             val = raw[2...raw.size - 1]
+             lit = Cel::AST::LiteralValue.bytes(::Cel::CelBytes.new(val.to_slice))
              $$ = sid(Cel::AST::Expr.literal(lit))
            }
         | TRUE_KW
