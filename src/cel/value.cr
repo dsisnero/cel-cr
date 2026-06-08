@@ -25,6 +25,7 @@ module Cel
     getter bytes_val : Bytes
     getter list_elements : Array(Value)?
     getter map_entries : Hash(String, Value)?
+    getter duration_val : Time::Span?
 
     def self.int(val : Int64) : Value
       new(ValueType::Int, i64_val: val)
@@ -62,6 +63,10 @@ module Cel
       new(ValueType::Map, map_entries: entries)
     end
 
+    def self.duration(span : Time::Span) : Value
+      new(ValueType::Duration, duration_val: span)
+    end
+
     def initialize(
       @type : ValueType = ValueType::Null,
       @i64_val : Int64 = 0_i64,
@@ -72,6 +77,7 @@ module Cel
       @bytes_val : Bytes = Bytes.empty,
       @list_elements : Array(Value)? = nil,
       @map_entries : Hash(String, Value)? = nil,
+      @duration_val : Time::Span? = nil,
     )
     end
 

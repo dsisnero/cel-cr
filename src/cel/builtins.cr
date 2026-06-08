@@ -24,6 +24,13 @@ module Cel
       raise ExecutionError.function_error("matches", ex.message || "invalid regex")
     end
 
+    def self.duration(target : Value, arg : Value?) : Value
+      s = (target.type_of == ValueType::String) ? target.as_string : arg.try(&.as_string) || ""
+      span = Duration.parse(s)
+      raise ExecutionError.function_error("duration", "invalid duration: #{s}") if span.nil?
+      Value.duration(span)
+    end
+
     def self.max(target : Value, arg : Value?) : Value
       a = target.type_of == ValueType::Null ? arg : target
       b = arg
@@ -146,6 +153,7 @@ module Cel
       "max"        => ->max(Value, Value?),
       "min"        => ->min(Value, Value?),
       "matches"    => ->matches(Value, Value?),
+      "duration"   => ->duration(Value, Value?),
     }
 
     def self.dispatch(name : String, target : Value?, arg : Value?) : Value?

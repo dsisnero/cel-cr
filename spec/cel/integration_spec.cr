@@ -155,5 +155,16 @@ describe "Integration" do
       result = test_script("true ? 1 : 2")
       result.should eq(Cel::Value.int(1_i64))
     end
+
+    it "duration parsing" do
+      result = test_script("duration('1h30m')")
+      result.type_of.should eq(Cel::ValueType::Duration)
+    end
+
+    it "duration returns error for invalid" do
+      expect_raises(Cel::ExecutionError) do
+        test_script("duration('invalid')")
+      end
+    end
   end
 end
