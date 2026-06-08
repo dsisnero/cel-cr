@@ -196,5 +196,27 @@ describe "Integration" do
       result = test_script("{'a': 42}.a")
       result.should eq(Cel::Value.int(42_i64))
     end
+
+    it "accesses map via index" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("m", {"a" => 1_i64, "b" => 2_i64})
+      result = test_script("m['a']", ctx)
+      result.should eq(Cel::Value.int(1_i64))
+    end
+
+    it "map index returns error for missing key" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("m", {"a" => 1_i64})
+      expect_raises(Cel::ExecutionError) do
+        test_script("m['missing']", ctx)
+      end
+    end
+
+    it "nested field access" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", {"bar" => {"baz" => 42_i64}})
+      result = test_script("foo.bar.baz", ctx)
+      result.should eq(Cel::Value.int(42_i64))
+    end
   end
 end

@@ -52,6 +52,10 @@ module Cel
       Value.map(val.transform_values { |v| to_value(v) })
     end
 
+    def self.to_value(val : Hash(String, Hash(String, Int64))) : Value
+      Value.map(val.transform_values { |v| to_value(v) })
+    end
+
     def self.to_value(val : Hash(String, Int32)) : Value
       Value.map(val.transform_values { |v| to_value(v) })
     end
