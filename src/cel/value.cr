@@ -126,6 +126,52 @@ module Cel
       end
     end
 
+    def to_json : String
+      String.build { |io| to_json(io) }
+    end
+
+    def to_json(io : IO) : Nil
+      case @type
+      when .null?   then io << "null"
+      when .bool?   then io << @bool_val
+      when .int?    then io << @i64_val
+      when .u_int?  then io << @u64_val
+      when .float?  then io << @f64_val
+      when .string? then @string_val.inspect(io)
+      when .bytes?
+        encoded = Base64.strict_encode(@bytes_val)
+        io << '"' << encoded << '"'
+      when .list?
+        io << "["
+        if elems = @list_elements
+          elems.each_with_index do |e, i|
+            io << "," if i > 0
+            e.to_json(io)
+          end
+        end
+        io << "]"
+      when .map?
+        io << "{"
+        if entries = @map_entries
+          entries.each_with_index do |(k, v), i|
+            io << "," if i > 0
+            k.inspect(io)
+            io << ":"
+            v.to_json(io)
+          end
+        end
+        io << "}"
+      when .duration?
+        if span = @duration_val
+          io << span.total_nanoseconds
+        else
+          io << "0"
+        end
+      else
+        raise ExecutionError.new(ExecutionErrorKind::NoSuchOverload, "Cannot convert #{@type} to JSON")
+      end
+    end
+
     def to_s(io : IO) : Nil
       case @type
       when .int?    then io << @i64_val

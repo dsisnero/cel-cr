@@ -1,3 +1,4 @@
+require "base64"
 require "./cel/kind"
 require "./cel/cel_type"
 require "./cel/traits"
