@@ -515,5 +515,17 @@ describe "Integration" do
     it "exists_one returns false when multiple match" do
       assert_false("[1, 2, 3].exists_one(v, v > 0)")
     end
+
+    it "optional.hasValue returns true for non-null" do
+      assert_true("optional.of(42).hasValue()")
+    end
+
+    it "optional.hasValue returns false for null" do
+      assert_false("optional.none().hasValue()")
+    end
+
+    it "optional.value unwraps value" do
+      assert_output("optional.of(42).value()", Cel::Value.int(42_i64))
+    end
   end
 end

@@ -50,6 +50,16 @@ module Cel
       Value.null
     end
 
+    def self.optional_has_value(target : Value, arg : Value?) : Value
+      val = target.type_of == ValueType::Null ? (arg || Value.null) : target
+      Value.bool(val.type_of != ValueType::Null)
+    end
+
+    def self.optional_value(target : Value, arg : Value?) : Value
+      val = target.type_of == ValueType::Null ? (arg || Value.null) : target
+      val
+    end
+
     def self.max(target : Value, arg : Value?) : Value
       a = target.type_of == ValueType::Null ? arg : target
       b = arg
@@ -181,6 +191,8 @@ module Cel
       "duration"      => ->duration(Value, Value?),
       "optional.of"   => ->optional_of(Value, Value?),
       "optional.none" => ->optional_none(Value, Value?),
+      "hasValue"      => ->optional_has_value(Value, Value?),
+      "value"         => ->optional_value(Value, Value?),
       "timestamp"     => ->timestamp(Value, Value?),
     }
 
