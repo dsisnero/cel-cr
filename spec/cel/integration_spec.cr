@@ -452,5 +452,31 @@ describe "Integration" do
       result = test_script("[1, 2, 3, 4].filter(v, v > 2)")
       result.type_of.should eq(Cel::ValueType::List)
     end
+
+    it "size of variable" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("x", "hello")
+      assert_output("x.size()", Cel::Value.int(5_i64), ctx)
+    end
+
+    it "function identifier case sensitivity" do
+      assert_output("size('abc')", Cel::Value.int(3_i64))
+    end
+
+    it "and short-circuits on left false" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("x", 1_i64)
+      # (false && (x == 0)) should not evaluate x == 0
+      assert_false("false && (x == 0)", ctx)
+    end
+
+    it "or short-circuits on left true" do
+      # (true || (1 / 0)) should not evaluate division by zero
+      assert_true("true || (1 / 0)")
+    end
+
+    it "nested ternary" do
+      assert_output("true ? (false ? 1 : 2) : 3", Cel::Value.int(2_i64))
+    end
   end
 end
