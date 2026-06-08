@@ -5,11 +5,13 @@ module Cel
 
   class Context
     @variables : Hash(String, Value)
+    @functions : Hash(String, Proc(Value, Value?, Value))
     @resolver : VariableResolver?
     @parent : Context?
 
     def initialize(@parent : Context? = nil, @resolver : VariableResolver? = nil)
       @variables = {} of String => Value
+      @functions = {} of String => Proc(Value, Value?, Value)
     end
 
     def self.empty : Context
@@ -30,6 +32,21 @@ module Cel
 
     def add_variable_from_value(name : String, value) : Nil
       @variables[name] = Serializer.to_value(value)
+    end
+
+    def add_function(name : String, func : Proc(Value, Value?, Value)) : Nil
+      @functions[name] = func
+    end
+
+    def add_function(name : String, &func : Value, Value? -> Value) : Nil
+      @functions[name] = func
+    end
+
+    def get_function(name : String) : Proc(Value, Value?, Value)?
+      if func = @functions[name]?
+        return func
+      end
+      @parent.try(&.get_function(name))
     end
 
     def set_variable_resolver(resolver : VariableResolver) : Nil

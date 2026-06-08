@@ -218,5 +218,24 @@ describe "Integration" do
       result = test_script("foo.bar.baz", ctx)
       result.should eq(Cel::Value.int(42_i64))
     end
+
+    it "user-defined function" do
+      ctx = Cel::Context.default
+      ctx.add_function("add") do |target, arg|
+        Cel::Value.int(target.as_i64 + (arg.try(&.as_i64) || 0_i64))
+      end
+      result = test_script("add(2, 3)", ctx)
+      result.should eq(Cel::Value.int(5_i64))
+    end
+
+    it "user-defined function with variable" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("x", 10_i64)
+      ctx.add_function("double") do |target, arg|
+        Cel::Value.int(target.as_i64 * 2)
+      end
+      result = test_script("double(x) == 20", ctx)
+      result.as_bool.should be_true
+    end
   end
 end

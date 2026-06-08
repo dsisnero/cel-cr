@@ -117,14 +117,19 @@ module Cel
           raise ExecutionError.no_such_overload
         end
       else
+        # Check context functions first, then builtins
         if target
-          if result = Builtins.dispatch(call.func_name, target, args[0]?)
+          if func = ctx.get_function(call.func_name)
+            func.call(target, args[0]?)
+          elsif result = Builtins.dispatch(call.func_name, target, args[0]?)
             result
           else
             raise ExecutionError.undeclared_reference(call.func_name)
           end
         else
-          if result = Builtins.dispatch(call.func_name, args[0]?, args[1]?)
+          if func = ctx.get_function(call.func_name)
+            func.call(args[0]? || Value.null, args[1]?)
+          elsif result = Builtins.dispatch(call.func_name, args[0]?, args[1]?)
             result
           else
             raise ExecutionError.undeclared_reference(call.func_name)
