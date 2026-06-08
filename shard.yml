@@ -8,6 +8,10 @@ crystal: '>= 1.20.2'
 
 license: MIT
 
+dependencies:
+  lrama:
+    github: dsisnero/lrama.cr
+
 development_dependencies:
   ameba:
     github: crystal-ameba/ameba
