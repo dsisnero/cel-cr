@@ -135,8 +135,31 @@ module Cel
       when .bool?   then io << @bool_val
       when .null?   then io << "null"
       when .bytes?  then io << "Bytes"
-      when .list?   then io << "List"
-      when .map?    then io << "Map"
+      when .list?
+        io << "["
+        if elems = @list_elements
+          elems.each_with_index do |e, i|
+            io << ", " if i > 0
+            e.to_s(io)
+          end
+        end
+        io << "]"
+      when .map?
+        io << "{"
+        if entries = @map_entries
+          entries.each_with_index do |(k, v), i|
+            io << ", " if i > 0
+            io << k.inspect << ": "
+            v.to_s(io)
+          end
+        end
+        io << "}"
+      when .duration?
+        if span = @duration_val
+          Duration.format(span, io)
+        else
+          io << "0s"
+        end
       else
         io << @type.to_s
       end

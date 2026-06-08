@@ -50,20 +50,26 @@ module Cel
     end
 
     def self.format(span : Time::Span) : String
-      return "0s" if span.zero?
+      String.build { |io| format(span, io) }
+    end
+
+    def self.format(span : Time::Span, io : IO) : Nil
+      if span.zero?
+        io << "0s"
+        return
+      end
 
       total_seconds = span.total_seconds.abs
       hours = (total_seconds / 3600).to_i
       minutes = ((total_seconds % 3600) / 60).to_i
       seconds = (total_seconds % 60).to_i
 
-      sign = span.total_seconds < 0 ? "-" : ""
+      io << '-' if span.total_seconds < 0
       parts = [] of String
       parts << "#{hours}h" if hours > 0
       parts << "#{minutes}m" if minutes > 0
-      parts << "#{seconds}s" # Always include seconds
-
-      "#{sign}#{parts.join}"
+      io << parts.join
+      io << "#{seconds}s"
     end
   end
 end
