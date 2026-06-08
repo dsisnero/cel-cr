@@ -166,5 +166,25 @@ describe "Integration" do
         test_script("duration('invalid')")
       end
     end
+
+    it "cross-type int + float" do
+      result = test_script("1 + 2.5")
+      result.as_f64.should eq(3.5)
+    end
+
+    it "cross-type float + int" do
+      result = test_script("2.5 + 1")
+      result.as_f64.should eq(3.5)
+    end
+
+    it "cross-type int == float" do
+      result = test_script("2 == 2.0")
+      result.as_bool.should be_true
+    end
+
+    it "cross-type int != float" do
+      result = test_script("2 != 2.5")
+      result.as_bool.should be_true
+    end
   end
 end

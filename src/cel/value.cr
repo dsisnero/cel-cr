@@ -213,6 +213,23 @@ module Cel
         Value.float(@f64_val + other.@f64_val)
       when {ValueType::String, ValueType::String}
         Value.string(@string_val + other.@string_val)
+        # Cross-type numeric promotion
+      when {ValueType::Int, ValueType::Float}
+        Value.float(@i64_val.to_f64 + other.@f64_val)
+      when {ValueType::Float, ValueType::Int}
+        Value.float(@f64_val + other.@i64_val.to_f64)
+      when {ValueType::Int, ValueType::UInt}
+        if @i64_val < 0
+          Value.int(@i64_val &+ other.@u64_val.to_i64)
+        else
+          Value.uint(@i64_val.to_u64 &+ other.@u64_val)
+        end
+      when {ValueType::UInt, ValueType::Int}
+        if other.@i64_val < 0
+          Value.int(@u64_val.to_i64 &+ other.@i64_val)
+        else
+          Value.uint(@u64_val &+ other.@i64_val.to_u64)
+        end
       else
         raise ExecutionError.unsupported_binary_operator("add", self, other)
       end
