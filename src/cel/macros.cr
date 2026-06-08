@@ -99,10 +99,16 @@ module Cel
              end
 
       condition = case name
-                  when "exists", "all", "filter", "map"
-                    AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
-                  when "exists_one"
-                    AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
+                  when "exists"
+                    AST::Expr.call(AST::CallExpr.new(AST::NOT_STRICTLY_FALSE, args: [
+                      ided(AST::Expr.call(AST::CallExpr.new(AST::LOGICAL_NOT, args: [
+                        ided(AST::Expr.ident(accu_var)),
+                      ] of AST::IdedExpr))),
+                    ] of AST::IdedExpr))
+                  when "all"
+                    AST::Expr.call(AST::CallExpr.new(AST::NOT_STRICTLY_FALSE, args: [
+                      ided(AST::Expr.ident(accu_var)),
+                    ] of AST::IdedExpr))
                   else
                     AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
                   end

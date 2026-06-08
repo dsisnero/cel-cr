@@ -370,5 +370,15 @@ describe "Integration" do
       result = test_script("[1, 2, 3].exists(v, v > 5)")
       result.as_bool.should be_false
     end
+
+    it "all() macro on list" do
+      result = test_script("[1, 2, 3].all(v, v > 0)")
+      result.as_bool.should be_true
+    end
+
+    it "all() macro returns false when not all match" do
+      result = test_script("[1, 2, 3].all(v, v > 1)")
+      result.as_bool.should be_false
+    end
   end
 end

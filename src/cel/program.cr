@@ -127,6 +127,9 @@ module Cel
         when ValueType::Float then Value.float(-args[0].as_f64)
         else                       raise ExecutionError.no_such_overload
         end
+      when AST::NOT_STRICTLY_FALSE
+        # Returns true if value is not strictly false
+        Value.bool(!args[0].is_zero?)
       when AST::INDEX
         if target && args.size > 0
           resolve_index(target, args[0], ctx)
