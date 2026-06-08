@@ -20,16 +20,10 @@ A **[Common Expression Language (CEL)](https://github.com/google/cel-spec)** par
 
 2. Run `shards install`
 
-3. Generate the parser:
-   ```bash
-   crystal run lib/lrama/src/lrama/main.cr -- src/cel/parser/cel.y -o src/cel/parser/cel_parser.cr
-   ```
-
 ## Quick Start
 
 ```crystal
-require "cel-cr"
-require "cel/parser/cel_parser"
+require "cel"
 
 # Simple arithmetic
 program = Cel::Program.compile("1 + 2 * 3")

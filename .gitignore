@@ -23,6 +23,3 @@ temp/
 
 # Lattice cache
 /.lattice-cache/
-
-# Generated parser files
-src/cel/parser/cel_parser.cr
