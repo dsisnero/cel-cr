@@ -115,5 +115,20 @@ describe "Integration" do
       result = test_script("'hello'.contains('ell')")
       result.as_bool.should be_true
     end
+
+    it "size of list literal" do
+      result = test_script("size([1, 2, 3])")
+      result.should eq(Cel::Value.int(3_i64))
+    end
+
+    it "matches regex" do
+      result = test_script("'abc'.matches('^[a-z]*$')")
+      result.as_bool.should be_true
+    end
+
+    it "matches fails" do
+      result = test_script("'abc'.matches('^[0-9]*$')")
+      result.as_bool.should be_false
+    end
   end
 end

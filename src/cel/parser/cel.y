@@ -65,6 +65,10 @@ def extract_args(node : Cel::AST::IdedExpr) : Array(Cel::AST::IdedExpr)
   node.expr.list.try(&.elements) || [node]
 end
 
+def extract_args_from_list(node : Cel::AST::IdedExpr) : Array(Cel::AST::IdedExpr)
+  node.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr
+end
+
 def parse_uint(s : String) : UInt64
   s.rchop('u').rchop('U').to_u64(base: 10, prefix: true)
 end
@@ -243,6 +247,16 @@ primary : IDENTIFIER
              $$ = sid(Cel::AST::Expr.call(Cel::AST::CallExpr.new(s($1), args: args_arr)))
            }
         | LPAREN expr RPAREN { $$ = $2 }
+        | LBRACKET list_items RBRACKET
+           {
+             elems = get($2)
+             elements = extract_args_from_list(elems)
+             $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of(elements)))
+           }
+        | LBRACKET RBRACKET
+           {
+             $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of([] of Cel::AST::IdedExpr)))
+           }
         | literal { $$ = $1 }
         ;
 
@@ -254,6 +268,21 @@ expr_list : expr
               $$ = list_node
             }
           | expr_list COMMA expr
+            {
+              prev = get($1)
+              prev_elems = prev.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr
+              new_elems = prev_elems + [get($3)]
+              new_node = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of(new_elems)))
+              $$ = new_node
+            }
+          ;
+
+list_items
+          : expr
+            {
+              $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of([get($1)])))
+            }
+          | list_items COMMA expr
             {
               prev = get($1)
               prev_elems = prev.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr

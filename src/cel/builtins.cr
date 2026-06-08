@@ -7,11 +7,21 @@ module Cel
       count = case size_val.type_of
               when ValueType::String then size_val.as_string.size
               when ValueType::Bytes  then size_val.as_bytes.size
-              when ValueType::Int    then size_val.as_i64.to_s.size
+              when ValueType::List   then (size_val.list_elements || [] of Value).size
+              when ValueType::Map    then (size_val.map_entries || {} of String => Value).size
               else
                 raise ExecutionError.function_error("size", "cannot determine size of #{size_val.type_of}")
               end
       Value.int(count.to_i64)
+    end
+
+    def self.matches(target : Value, arg : Value?) : Value
+      str = target.as_string
+      pattern = arg.try(&.as_string) || ""
+      result = !!(str =~ Regex.new(pattern))
+      Value.bool(result)
+    rescue ex
+      raise ExecutionError.function_error("matches", ex.message || "invalid regex")
     end
 
     def self.max(target : Value, arg : Value?) : Value
@@ -135,6 +145,7 @@ module Cel
       "bytes"      => ->bytes_convert(Value, Value?),
       "max"        => ->max(Value, Value?),
       "min"        => ->min(Value, Value?),
+      "matches"    => ->matches(Value, Value?),
     }
 
     def self.dispatch(name : String, target : Value?, arg : Value?) : Value?
