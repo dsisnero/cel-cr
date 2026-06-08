@@ -218,6 +218,11 @@ module Cel
           end
         end
         raise ExecutionError.no_such_key(sel.field)
+      when ValueType::String
+        # Method calls on strings are handled in resolve_call, not here
+        raise ExecutionError.no_such_overload
+      when ValueType::Int, ValueType::UInt, ValueType::Float, ValueType::Bool, ValueType::Null, ValueType::Bytes
+        raise ExecutionError.no_such_overload
       else
         operand
       end

@@ -404,5 +404,24 @@ describe "Integration" do
     it "cannot use null as map key" do
       assert_error("{null: true}")
     end
+
+    it "real-world: resource name filter" do
+      ctx = Cel::Context.default
+      ctx.add_value("resource", Cel::Value.map({
+        "name" => Cel::Value.string("/groups/admins"),
+      }))
+      result = test_script("resource.name.startsWith('/groups/')", ctx)
+      result.as_bool.should be_true
+    end
+
+    it "real-world: combined expression" do
+      ctx = Cel::Context.default
+      ctx.add_value("resource", Cel::Value.map({
+        "name" => Cel::Value.string("/data/file.txt"),
+        "age"  => Cel::Value.int(30_i64),
+      }))
+      result = test_script("resource.age < 100 && resource.name.endsWith('.txt')", ctx)
+      result.as_bool.should be_true
+    end
   end
 end
