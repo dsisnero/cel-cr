@@ -28,6 +28,10 @@ module Cel
       @variables[name] = value
     end
 
+    def add_variable_from_value(name : String, value) : Nil
+      @variables[name] = Serializer.to_value(value).to_cel_value
+    end
+
     def set_variable_resolver(resolver : VariableResolver) : Nil
       @resolver = resolver
     end

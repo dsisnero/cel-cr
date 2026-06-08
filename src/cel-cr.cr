@@ -20,6 +20,7 @@ require "./cel/parser_errors"
 require "./cel/references"
 require "./cel/context"
 require "./cel/builtins"
+require "./cel/serializer"
 require "./cel/program"
 
 module Cel
