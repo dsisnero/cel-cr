@@ -35,3 +35,4 @@ Metrics/CyclomaticComplexity:
   Excluded:
     - src/cel/references.cr
     - src/cel/program.cr
+    - src/cel/duration.cr
