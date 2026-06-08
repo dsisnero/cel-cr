@@ -49,7 +49,7 @@ describe Cel::Serializer do
 
     it "converts Array" do
       v = Cel::Serializer.to_value([1, 2, 3])
-      v.type_of.should eq(Cel::ValueType::Int)
+      v.type_of.should eq(Cel::ValueType::List)
     end
 
     it "converts Hash" do

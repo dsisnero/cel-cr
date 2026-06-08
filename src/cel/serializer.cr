@@ -37,11 +37,15 @@ module Cel
     end
 
     def self.to_value(val : Array(Int32)) : Value
-      Value.int(val.size.to_i64)
+      Value.list(val.map { |v| to_value(v) })
+    end
+
+    def self.to_value(val : Array(Int64)) : Value
+      Value.list(val.map { |v| to_value(v) })
     end
 
     def self.to_value(val : Array(String)) : Value
-      Value.int(val.size.to_i64)
+      Value.list(val.map { |v| to_value(v) })
     end
 
     def self.to_value(val : Hash(String, Int64)) : Value

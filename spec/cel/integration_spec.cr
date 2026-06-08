@@ -56,6 +56,13 @@ describe "Integration" do
       result = test_script("foo.bar == 1", ctx)
       result.as_bool.should be_true
     end
+
+    it "indexes into a list" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [1_i64, 2_i64, 3_i64])
+      result = test_script("arr[0] == 1", ctx)
+      result.as_bool.should be_true
+    end
   end
 
   describe "execution errors" do

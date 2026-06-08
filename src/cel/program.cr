@@ -95,8 +95,23 @@ module Cel
         when ValueType::Float then Value.float(-args[0].as_f64)
         else                       raise ExecutionError.no_such_overload
         end
-      when AST::INDEX, AST::OPT_INDEX
-        raise ExecutionError.no_such_overload
+      when AST::INDEX
+        if target && args.size > 0
+          resolve_index(target, args[0], ctx)
+        else
+          raise ExecutionError.no_such_overload
+        end
+      when AST::OPT_INDEX
+        if target && args.size > 0
+          begin
+            resolve_index(target, args[0], ctx)
+          rescue ex : ExecutionError
+            return Value.null if ex.kind == ExecutionErrorKind::IndexOutOfBounds
+            raise ex
+          end
+        else
+          raise ExecutionError.no_such_overload
+        end
       else
         if target
           if result = Builtins.dispatch(call.func_name, target, args[0]?)
@@ -131,7 +146,35 @@ module Cel
 
     private def resolve_list(list : AST::ListExpr, ctx : Context) : Value
       values = list.elements.map { |e| resolve_expr(e, ctx) }
-      Value.int(values.size.to_i64)
+      Value.list(values)
+    end
+
+    private def resolve_index(target : Value, index : Value, ctx : Context) : Value
+      case target.type_of
+      when ValueType::List
+        elems = target.list_elements
+        raise ExecutionError.no_such_overload if elems.nil?
+        idx = case index.type_of
+              when ValueType::Int  then index.as_i64
+              when ValueType::UInt then index.as_u64.to_i64
+              else
+                raise ExecutionError.index_out_of_bounds("unsupported index type")
+              end
+        if idx < 0 || idx >= elems.size
+          raise ExecutionError.index_out_of_bounds(idx.to_s)
+        end
+        elems[idx]
+      when ValueType::Map
+        entries = target.map_entries
+        raise ExecutionError.no_such_overload if entries.nil?
+        key = case index.type_of
+              when ValueType::String then index.as_string
+              else                        index.as_string
+              end
+        entries[key]? || raise ExecutionError.no_such_key(key)
+      else
+        raise ExecutionError.no_such_overload
+      end
     end
   end
 end
