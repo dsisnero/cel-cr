@@ -381,4 +381,28 @@ describe "Integration" do
       refs.has_function?("size").should be_true
     end
   end
+
+  describe "execution errors (upstream parity)" do
+    it "no such key in nested access" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", {"bar" => 1_i64})
+      assert_error("foo.baz.bar == 1", ctx)
+    end
+
+    it "undeclared reference to missing variable" do
+      assert_error("missing == 1")
+    end
+
+    it "undeclared method on int" do
+      assert_error("1.nonExistent()")
+    end
+
+    it "undeclared function" do
+      assert_error("missingFunction(1)")
+    end
+
+    it "cannot use null as map key" do
+      assert_error("{null: true}")
+    end
+  end
 end

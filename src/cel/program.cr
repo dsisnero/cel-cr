@@ -233,6 +233,9 @@ module Cel
       map.entries.each do |entry|
         if me = entry.expr.map_entry
           key_val = resolve_expr(me.key, ctx)
+          if key_val.type_of == ValueType::Null
+            raise ExecutionError.unsupported_key_type("null")
+          end
           val = resolve_expr(me.value, ctx)
           entries[key_val.as_string] = val
         end
