@@ -25,6 +25,7 @@ require "./cel/serializer"
 require "./cel/duration"
 require "./cel/macros"
 require "./cel/program"
+require "./cel/parser/cel_parser"
 
 module Cel
   VERSION = "0.1.0"

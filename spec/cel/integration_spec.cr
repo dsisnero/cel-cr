@@ -1,5 +1,4 @@
 require "../spec_helper"
-require "../../src/cel/parser/cel_parser"
 
 private def assert_output(script : String, expected : Cel::Value, ctx = Cel::Context.default)
   result = test_script(script, ctx)

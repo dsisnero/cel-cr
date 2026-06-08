@@ -1,5 +1,4 @@
 require "../spec_helper"
-require "../../src/cel/parser/cel_parser"
 
 private def compile(source : String) : Cel::Program
   Cel::ParserHelpers.clear!
