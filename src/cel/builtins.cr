@@ -146,7 +146,7 @@ module Cel
     end
 
     def self.bytes_convert(target : Value, arg : Value?) : Value
-      val = target
+      val = target.type_of == ValueType::Null ? (arg || Value.null) : target
       Value.bytes(case val.type_of
       when ValueType::Bytes  then val.as_bytes
       when ValueType::String then val.as_string.to_slice

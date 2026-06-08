@@ -333,5 +333,16 @@ describe "Integration" do
       result = test_script("optional.none()")
       result.type_of.should eq(Cel::ValueType::Null)
     end
+
+    it "no bool coercion: bool + int raises error" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("flag", true)
+      assert_error("flag + 1", ctx)
+    end
+
+    it "bytes conversion from string" do
+      result = test_script("bytes('hello')")
+      result.type_of.should eq(Cel::ValueType::Bytes)
+    end
   end
 end
