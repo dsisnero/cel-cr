@@ -26,6 +26,15 @@ describe Cel::Context do
       result = ctx.get_variable("bar")
       result.should_not be_nil
     end
+
+    it "adds from primitive value via add_variable_from_value" do
+      ctx = Cel::Context.empty
+      ctx.add_variable_from_value("count", 42_i64)
+      result = ctx.get_variable("count")
+      result.should_not be_nil
+      result.not_nil!.should be_a(Cel::CelInt)
+      result.not_nil!.as(Cel::CelInt).into_inner.should eq(42_i64)
+    end
   end
 
   describe "#new_inner_scope" do
