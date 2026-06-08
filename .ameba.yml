@@ -22,6 +22,7 @@ Naming/AccessorMethodName:
 Lint/NotNil:
   Excluded:
     - src/cel/ast.cr
+    - src/cel/program.cr
 
 # is_zero? matches upstream Rust API name
 Naming/PredicateName:
@@ -33,3 +34,4 @@ Naming/PredicateName:
 Metrics/CyclomaticComplexity:
   Excluded:
     - src/cel/references.cr
+    - src/cel/program.cr

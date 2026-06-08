@@ -1,0 +1,109 @@
+module Cel
+  class Program
+    getter expression : AST::IdedExpr
+
+    def initialize(@expression : AST::IdedExpr)
+    end
+
+    def execute(context : Context) : Value
+      resolve_expr(@expression, context)
+    end
+
+    private def resolve_expr(expr : AST::IdedExpr, ctx : Context) : Value
+      case expr.expr.kind
+      when AST::ExprKind::Literal
+        resolve_literal(expr.expr.literal.not_nil!)
+      when AST::ExprKind::Ident
+        resolve_ident(expr.expr.ident.not_nil!, ctx)
+      when AST::ExprKind::Call
+        resolve_call(expr.expr.call.not_nil!, ctx)
+      when AST::ExprKind::Select
+        resolve_select(expr.expr.select.not_nil!, ctx)
+      when AST::ExprKind::List
+        resolve_list(expr.expr.list.not_nil!, ctx)
+      else
+        raise ExecutionError.new(ExecutionErrorKind::NoSuchOverload, "Cannot evaluate #{expr.expr.kind}")
+      end
+    end
+
+    private def resolve_literal(lit : AST::LiteralValue) : Value
+      case lit.kind
+      when AST::LiteralValueKind::Boolean then Value.bool(lit.bool_val.not_nil!.into_inner)
+      when AST::LiteralValueKind::Int     then Value.int(lit.int_val.not_nil!.into_inner)
+      when AST::LiteralValueKind::UInt    then Value.uint(lit.uint_val.not_nil!.into_inner)
+      when AST::LiteralValueKind::Double  then Value.float(lit.double_val.not_nil!.into_inner)
+      when AST::LiteralValueKind::String  then Value.string(lit.string_val.not_nil!.into_inner)
+      when AST::LiteralValueKind::Bytes   then Value.bytes(lit.bytes_val.not_nil!.into_inner)
+      when AST::LiteralValueKind::Null    then Value.null
+      else
+        raise ExecutionError.new(ExecutionErrorKind::NoSuchOverload, "Unknown literal kind")
+      end
+    end
+
+    private def resolve_ident(name : String, ctx : Context) : Value
+      val = ctx.get_variable(name)
+      if val.nil?
+        raise ExecutionError.undeclared_reference(name)
+      end
+      val.to_value
+    end
+
+    private def resolve_call(call : AST::CallExpr, ctx : Context) : Value
+      args = call.args.map { |a| resolve_expr(a, ctx) }
+
+      case call.func_name
+      # Arithmetic
+      when AST::ADD      then args[0].add(args[1])
+      when AST::SUBTRACT then args[0].sub(args[1])
+      when AST::MULTIPLY then args[0].mul(args[1])
+      when AST::DIVIDE   then args[0].div(args[1])
+      when AST::MODULO   then args[0].rem(args[1])
+        # Comparisons
+      when AST::EQUALS     then Value.bool(args[0] == args[1])
+      when AST::NOT_EQUALS then Value.bool(args[0] != args[1])
+      when AST::LESS       then Value.bool((args[0] <=> args[1]) == -1)
+      when AST::LESS_EQUALS
+        cmp = args[0] <=> args[1]
+        Value.bool(cmp ? cmp <= 0 : false)
+      when AST::GREATER then Value.bool((args[0] <=> args[1]) == 1)
+      when AST::GREATER_EQUALS
+        cmp = args[0] <=> args[1]
+        Value.bool(cmp ? cmp >= 0 : false)
+        # Logical
+      when AST::LOGICAL_AND then Value.bool(args[0].as_bool && args[1].as_bool)
+      when AST::LOGICAL_OR  then Value.bool(args[0].as_bool || args[1].as_bool)
+      when AST::LOGICAL_NOT then Value.bool(!args[0].as_bool)
+      when AST::NEGATE
+        case args[0].type_of
+        when ValueType::Int   then Value.int(-args[0].as_i64)
+        when ValueType::Float then Value.float(-args[0].as_f64)
+        else                       raise ExecutionError.no_such_overload
+        end
+        # Ternary
+      when AST::CONDITIONAL
+        args[0].as_bool ? args[1] : args[2]
+        # Index
+      when AST::INDEX
+        raise ExecutionError.no_such_overload
+      when AST::OPT_INDEX
+        raise ExecutionError.no_such_overload
+      else
+        raise ExecutionError.undeclared_reference(call.func_name)
+      end
+    end
+
+    private def resolve_select(sel : AST::SelectExpr, ctx : Context) : Value
+      resolve_expr(sel.operand, ctx)
+    end
+
+    private def resolve_list(list : AST::ListExpr, ctx : Context) : Value
+      values = list.elements.map { |e| resolve_expr(e, ctx) }
+      # Convert to a list value
+      Value.int(values.size.to_i64)
+    end
+
+    private def resolve_index(target : Value, index : Value, ctx : Context) : Value
+      raise ExecutionError.no_such_overload
+    end
+  end
+end

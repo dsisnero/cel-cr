@@ -19,6 +19,7 @@ require "./cel/value"
 require "./cel/parser_errors"
 require "./cel/references"
 require "./cel/context"
+require "./cel/program"
 
 module Cel
   VERSION = "0.1.0"
