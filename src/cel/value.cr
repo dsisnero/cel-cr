@@ -26,6 +26,7 @@ module Cel
     getter list_elements : Array(Value)?
     getter map_entries : Hash(String, Value)?
     getter duration_val : Time::Span?
+    getter timestamp_val : Time?
 
     def self.int(val : Int64) : Value
       new(ValueType::Int, i64_val: val)
@@ -67,6 +68,10 @@ module Cel
       new(ValueType::Duration, duration_val: span)
     end
 
+    def self.timestamp(time : Time) : Value
+      new(ValueType::Timestamp, timestamp_val: time)
+    end
+
     def initialize(
       @type : ValueType = ValueType::Null,
       @i64_val : Int64 = 0_i64,
@@ -78,6 +83,7 @@ module Cel
       @list_elements : Array(Value)? = nil,
       @map_entries : Hash(String, Value)? = nil,
       @duration_val : Time::Span? = nil,
+      @timestamp_val : Time? = nil,
     )
     end
 
@@ -167,6 +173,12 @@ module Cel
         else
           io << "0"
         end
+      when .timestamp?
+        if time = @timestamp_val
+          io << '"' << time.to_rfc3339 << '"'
+        else
+          io << "null"
+        end
       else
         raise ExecutionError.new(ExecutionErrorKind::NoSuchOverload, "Cannot convert #{@type} to JSON")
       end
@@ -205,6 +217,12 @@ module Cel
           Duration.format(span, io)
         else
           io << "0s"
+        end
+      when .timestamp?
+        if time = @timestamp_val
+          time.to_rfc3339(io)
+        else
+          io << "null"
         end
       else
         io << @type.to_s

@@ -31,6 +31,16 @@ module Cel
       Value.duration(span)
     end
 
+    def self.timestamp(target : Value, arg : Value?) : Value
+      s = (target.type_of == ValueType::String) ? target.as_string : arg.try(&.as_string) || ""
+      begin
+        time = Time.parse_rfc3339(s)
+        Value.timestamp(time)
+      rescue ex
+        raise ExecutionError.function_error("timestamp", ex.message || "invalid timestamp: #{s}")
+      end
+    end
+
     def self.optional_of(target : Value, arg : Value?) : Value
       val = arg || target
       val
@@ -171,6 +181,7 @@ module Cel
       "duration"      => ->duration(Value, Value?),
       "optional.of"   => ->optional_of(Value, Value?),
       "optional.none" => ->optional_none(Value, Value?),
+      "timestamp"     => ->timestamp(Value, Value?),
     }
 
     def self.dispatch(name : String, target : Value?, arg : Value?) : Value?

@@ -432,5 +432,20 @@ describe "Integration" do
       result = test_script("'hello\\tworld'")
       result.as_string.should eq("hello\tworld")
     end
+
+    it "timestamp parsing" do
+      result = test_script("timestamp('2024-01-01T00:00:00Z')")
+      result.type_of.should eq(Cel::ValueType::Timestamp)
+    end
+
+    it "timestamp to json" do
+      result = test_script("timestamp('2024-01-01T00:00:00Z')")
+      json = result.to_json
+      json.should contain("2024-01-01")
+    end
+
+    it "timestamp invalid raises error" do
+      assert_error("timestamp('invalid')")
+    end
   end
 end
