@@ -422,5 +422,15 @@ describe "Integration" do
       result = test_script("resource.age < 100 && resource.name.endsWith('.txt')", ctx)
       result.as_bool.should be_true
     end
+
+    it "string escape: newline in string" do
+      result = test_script("'hello\\nworld'.size()")
+      result.should eq(Cel::Value.int(11_i64))
+    end
+
+    it "string escape: tab in string" do
+      result = test_script("'hello\\tworld'")
+      result.as_string.should eq("hello\tworld")
+    end
   end
 end

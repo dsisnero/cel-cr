@@ -39,3 +39,4 @@ Metrics/CyclomaticComplexity:
     - src/cel/duration.cr
     - src/cel/value.cr
     - src/cel/macros.cr
+    - src/cel/string_parser.cr

@@ -692,6 +692,7 @@ class CelParser < Lrama::Runtime::Parser
 
       raw = s(value_stack[stack_base + 0])
       val = raw[1...raw.size - 1]
+      val = Cel::StringParser.unescape(val)
       lit = Cel::AST::LiteralValue.string(::Cel::CelString.new(val))
       result = sid(Cel::AST::Expr.literal(lit))
 

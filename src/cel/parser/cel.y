@@ -5,8 +5,8 @@
 %{
 
 require "lrama/runtime"
-require "../../cel-cr"
-require "./helpers"
+  require "../../cel-cr"
+  require "./helpers"
 
 # Shortcut helpers
 def sid(expr : Cel::AST::Expr) : Int32
@@ -357,6 +357,7 @@ literal : INT_LIT
            {
              raw = s($1)
              val = raw[1...raw.size - 1]
+             val = Cel::StringParser.unescape(val)
              lit = Cel::AST::LiteralValue.string(::Cel::CelString.new(val))
              $$ = sid(Cel::AST::Expr.literal(lit))
            }
