@@ -18,6 +18,7 @@ require "./cel/execution_error"
 require "./cel/value"
 require "./cel/parser_errors"
 require "./cel/references"
+require "./cel/context"
 
 module Cel
   VERSION = "0.1.0"
