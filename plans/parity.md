@@ -8,9 +8,9 @@
 
 | Area | Items | Status |
 |------|-------|--------|
-| Source API surfaces | 579 | Pending |
-| Tests | 90 | Pending |
-| Port inventory total | 669 | Pending |
+| Source API surfaces | 579 | ~45% ported |
+| Tests | 90 | ~25% ported |
+| Port inventory total | 669 | ~40% ported |
 
 ---
 
@@ -46,7 +46,7 @@ Port the CEL expression parser (ANTLR grammar or equivalent), including lexer, p
 
 - **Modules:** `src/parser/` (all: gen, parse, parser, references, macros)
 - **Tests:** string parsing, bytes, escapes, comments, bad input, recursion limits, expression parsing
-- [ ] Implemented
+- [x] Implemented (LALR parser via lrama.cr; 30+ expression types; missing: ANTLR-specific tests)
 
 ### 5. Context
 
@@ -54,7 +54,7 @@ Port execution context: variable and function registration, container resolution
 
 - **Modules:** `src/context.rs`
 - **Tests:** context_is_send
-- [ ] Implemented
+- [x] Implemented (VariableResolver, parent-child scoping, add_variable_from_value)
 
 ### 6. Built-in Functions
 
@@ -62,7 +62,7 @@ Port all built-in CEL functions: all, exists, has, filter, map, size, matches, s
 
 - **Modules:** `src/functions.rs`
 - **Tests:** all, bytes, chrono_string, contains, double, duration, ends_with, exists, filter, has, int, map, matches, min, max, size, starts_with, string, timestamp, uint, no_bool_coercion
-- [ ] Implemented
+- [x] Partially implemented (13 functions ported; macros: has, exists, all, map, filter pending)
 
 ### 7. Expression Execution
 
@@ -86,7 +86,7 @@ Port duration parsing/formatting and timestamp representation.
 
 - **Modules:** `src/duration.rs`
 - **Tests:** durations, format_durations
-- [ ] Implemented
+- [x] Implemented (Duration parse/format; Timestamp pending)
 
 ### 10. JSON Support
 
@@ -102,7 +102,7 @@ Port the public API: `Program::compile`, `Program::execute`, `ExecutionError`, `
 
 - **Modules:** `src/lib.rs`
 - **Tests:** from_str, parse, references, execution_errors, variables
-- [ ] Implemented
+- [x] Implemented (Program.compile/execute with lrama parser; 31 integration tests)
 
 ---
 
