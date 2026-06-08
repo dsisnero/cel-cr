@@ -63,6 +63,50 @@ describe "CelParser" do
     result = parse("1 < 2")
     result.expr.kind.should eq(Cel::AST::ExprKind::Call)
   end
+
+  it "parses logical NOT" do
+    result = parse("!true")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Call)
+    result.expr.call.not_nil!.func_name.should eq(Cel::AST::LOGICAL_NOT)
+  end
+
+  it "parses negation" do
+    result = parse("-42")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Call)
+    result.expr.call.not_nil!.func_name.should eq(Cel::AST::NEGATE)
+  end
+
+  it "parses float literal" do
+    result = parse("3.14")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Literal)
+  end
+
+  it "parses function call with args" do
+    result = parse("max(1, 2)")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Call)
+  end
+
+  it "parses operator precedence" do
+    result = parse("1 + 2 * 3")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Call)
+    call = result.expr.call.not_nil!
+    call.func_name.should eq(Cel::AST::ADD)
+  end
+
+  it "parses chained member access" do
+    result = parse("foo.bar.baz")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Select)
+  end
+
+  it "parses method call on member" do
+    result = parse("foo.startsWith(\"bar\")")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Call)
+  end
+
+  it "parses ternary conditional" do
+    result = parse("true ? 1 : 2")
+    result.expr.kind.should eq(Cel::AST::ExprKind::Call)
+  end
 end
 
 private def parse(source : String) : Cel::AST::IdedExpr

@@ -6,6 +6,7 @@ Excluded:
   - lib/**/*
   - vendor/**/*
   - spec/**/*
+  - src/cel/parser/cel_parser.cr
 
 # Intentional deviations from Crystal idioms to match upstream Rust API names
 Naming/QueryBoolMethods:
@@ -15,6 +16,7 @@ Naming/QueryBoolMethods:
 Naming/AccessorMethodName:
   Excluded:
     - src/cel/**
+    - src/cel/parser/helpers.cr
 
 # not_nil! is safe here - pattern matches guarantee non-nil
 Lint/NotNil:
@@ -25,6 +27,7 @@ Lint/NotNil:
 Naming/PredicateName:
   Excluded:
     - src/cel/value.cr
+    - src/cel/parser/helpers.cr
 
 # References traversal has natural complexity matching upstream
 Metrics/CyclomaticComplexity:

@@ -121,10 +121,11 @@ end
   token LT "<"
   token GT ">"
 
-  token STRING_LIT /'.*?'/ slice
-  token STRING_LIT /".*?"/ slice
-  token FLOAT_LIT /[0-9]+[.][0-9]+/ int
+  token STRING_LIT /'[^']*'/ slice
+  token STRING_LIT /\"[^\"]*\"/ slice
+  token FLOAT_LIT /[0-9]+[.][0-9]+/ slice
   token INT_LIT /[0-9]+/ int
+  token UINT_LIT /[0-9]+[uU]/ slice
   token IDENTIFIER /[A-Za-z_][A-Za-z0-9_]*/ slice
 }
 
@@ -242,13 +243,17 @@ primary : IDENTIFIER
         | literal { $$ = $1 }
         ;
 
-expr_list : expr { $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of([get($1)]))) }
+expr_list : expr
+            {
+              $$ = sid(Cel::AST::Expr.call(Cel::AST::CallExpr.new("__args__", args: [get($1)])))
+            }
           | expr_list COMMA expr
-             {
-               list = get($1)
-               elems = (list.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr) + [get($3)]
-               $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of(elems)))
-             }
+            {
+              prev = get($1)
+              prev_args = prev.expr.call.try(&.args) || [get($3)]
+              all_args = prev_args + [get($3)]
+              $$ = sid(Cel::AST::Expr.call(Cel::AST::CallExpr.new("__args__", args: all_args)))
+            }
           ;
 
 literal : INT_LIT
@@ -256,16 +261,6 @@ literal : INT_LIT
              val = case v = $1
                    when Int32 then v.to_i64
                    when Int64 then v
-                   else 0_i64
-                   end
-             lit = Cel::AST::LiteralValue.int(::Cel::CelInt.new(val))
-             $$ = sid(Cel::AST::Expr.literal(lit))
-           }
-        | MINUS INT_LIT
-           {
-             val = case v = $2
-                   when Int32 then v.to_i64 * -1
-                   when Int64 then v * -1
                    else 0_i64
                    end
              lit = Cel::AST::LiteralValue.int(::Cel::CelInt.new(val))
@@ -279,12 +274,8 @@ literal : INT_LIT
            }
         | FLOAT_LIT
            {
-             val = case v = $1
-                   when Int32 then v.to_f64
-                   when Float64 then v
-                   when Float32 then v.to_f64
-                   else 0.0
-                   end
+             raw = s($1)
+             val = raw.to_f64
              lit = Cel::AST::LiteralValue.double(::Cel::CelDouble.new(val))
              $$ = sid(Cel::AST::Expr.literal(lit))
            }
