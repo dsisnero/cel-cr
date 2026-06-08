@@ -4,6 +4,10 @@ module Cel
       Value.null
     end
 
+    def self.to_value(val : Value) : Value
+      val
+    end
+
     def self.to_value(val : Bool) : Value
       Value.bool(val)
     end

@@ -22,7 +22,36 @@ A **[Common Expression Language (CEL)](https://github.com/google/cel-spec)** par
 
 ```crystal
 require "cel-cr"
-```
+require "cel/parser/cel_parser"  # Generated parser (see Development)
+
+# Compile and execute a CEL expression
+program = Cel::Program.compile("1 + 2 * 3")
+result = program.execute(Cel::Context.default)
+puts result  # => 7
+
+# With variables
+ctx = Cel::Context.default
+ctx.add_value("x", Cel::Value.int(42_i64))
+program = Cel::Program.compile("x > 40")
+result = program.execute(ctx)
+puts result.as_bool  # => true
+
+# With map variables and field access
+ctx = Cel::Context.default
+ctx.add_value("foo", Cel::Value.map({
+  "bar" => Cel::Value.int(1_i64),
+}))
+program = Cel::Program.compile("foo.bar == 1")
+puts program.execute(ctx).as_bool  # => true
+
+# Built-in functions
+program = Cel::Program.compile("'hello'.size()")
+puts program.execute(Cel::Context.default)  # => 5
+
+# Using add_variable_from_value with Crystal types
+ctx.add_variable_from_value("str", "hello")
+ctx.add_variable_from_value("count", 42_i64)
+program = Cel::Program.compile("str.size() + count")
 
 ## Upstream README Highlights
 
