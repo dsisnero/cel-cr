@@ -498,5 +498,10 @@ describe "Integration" do
     it "float compare ordering" do
       assert_true("1.0 < 2.0")
     end
+
+    it "and short-circuits ignoring right-side error" do
+      # false && (1/0) should not evaluate division by zero
+      assert_false("false && (1 / 0)")
+    end
   end
 end
