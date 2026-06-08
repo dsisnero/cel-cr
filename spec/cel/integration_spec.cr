@@ -23,14 +23,7 @@ private def assert_error(script : String, ctx = Cel::Context.default)
 end
 
 private def compile(source : String) : Cel::Program
-  Cel::ParserHelpers.clear!
-  lexer = CelParserLexer.new(source)
-  parser = CelParser.new
-  status = parser.parse(lexer)
-  status.should eq(0), "Parse failed: #{source}"
-  expr = Cel::ParserHelpers.parse_result
-  expanded = Cel::MacroExpander.expand(expr)
-  Cel::Program.new(expanded)
+  Cel::Program.compile(source)
 end
 
 private def test_script(script : String, ctx = Cel::Context.default) : Cel::Value
@@ -379,6 +372,13 @@ describe "Integration" do
     it "all() macro returns false when not all match" do
       result = test_script("[1, 2, 3].all(v, v > 1)")
       result.as_bool.should be_false
+    end
+
+    it "references returns variables" do
+      p = Cel::Program.compile("foo && size(foo) > 0")
+      refs = p.references
+      refs.has_variable?("foo").should be_true
+      refs.has_function?("size").should be_true
     end
   end
 end

@@ -5,8 +5,28 @@ module Cel
     def initialize(@expression : AST::IdedExpr)
     end
 
+    # Compile a CEL expression from source. Requires the generated
+    # CelParser to be loaded (via require "cel/parser/cel_parser").
+    def self.compile(source : String) : Program
+      ParserHelpers.clear!
+      lexer = CelParserLexer.new(source)
+      parser = CelParser.new
+      status = parser.parse(lexer)
+      unless status == 0
+        raise ParseErrors.new([ParseError.new("Parse failed with status #{status}")])
+      end
+      expr = ParserHelpers.parse_result
+      expanded = MacroExpander.expand(expr)
+      new(expanded)
+    end
+
     def execute(context : Context) : Value
       resolve_expr(@expression, context)
+    end
+
+    # Returns the variables and functions referenced by the expression
+    def references : ExpressionReferences
+      @expression.references
     end
 
     private def resolve_expr(expr : AST::IdedExpr, ctx : Context) : Value
