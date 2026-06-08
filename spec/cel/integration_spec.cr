@@ -49,6 +49,13 @@ describe "Integration" do
       result = test_script("str.size()", ctx)
       result.should eq(Cel::Value.int(6_i64))
     end
+
+    it "accesses hash field via dot notation" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("foo", {"bar" => 1_i64})
+      result = test_script("foo.bar == 1", ctx)
+      result.as_bool.should be_true
+    end
   end
 
   describe "execution errors" do

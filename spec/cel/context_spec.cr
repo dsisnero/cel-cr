@@ -15,8 +15,7 @@ describe Cel::Context do
       ctx.add_variable("foo", val)
       result = ctx.get_variable("foo")
       result.should_not be_nil
-      result.not_nil!.should be_a(Cel::CelString)
-      result.not_nil!.as(Cel::CelString).into_inner.should eq("hello")
+      result.not_nil!.should eq(Cel::Value.string("hello"))
     end
 
     it "adds and retrieves an int variable" do
@@ -25,6 +24,7 @@ describe Cel::Context do
       ctx.add_variable("bar", val)
       result = ctx.get_variable("bar")
       result.should_not be_nil
+      result.not_nil!.should eq(Cel::Value.int(42_i64))
     end
 
     it "adds from primitive value via add_variable_from_value" do
@@ -32,8 +32,7 @@ describe Cel::Context do
       ctx.add_variable_from_value("count", 42_i64)
       result = ctx.get_variable("count")
       result.should_not be_nil
-      result.not_nil!.should be_a(Cel::CelInt)
-      result.not_nil!.as(Cel::CelInt).into_inner.should eq(42_i64)
+      result.not_nil!.should eq(Cel::Value.int(42_i64))
     end
   end
 
@@ -57,7 +56,7 @@ describe Cel::Context do
 
       result = child.get_variable("x")
       result.should_not be_nil
-      result.not_nil!.as(Cel::CelInt).into_inner.should eq(20_i64)
+      result.not_nil!.should eq(Cel::Value.int(20_i64))
     end
 
     it "parent retains original value" do
@@ -67,7 +66,7 @@ describe Cel::Context do
       child = parent.new_inner_scope
       child.add_variable("x", Cel::CelInt.new(20_i64))
 
-      parent.get_variable("x").not_nil!.as(Cel::CelInt).into_inner.should eq(10_i64)
+      parent.get_variable("x").not_nil!.should eq(Cel::Value.int(10_i64))
     end
   end
 

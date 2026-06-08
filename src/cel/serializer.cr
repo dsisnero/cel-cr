@@ -36,15 +36,20 @@ module Cel
       Value.bytes(val)
     end
 
-    def self.to_value(val : Array) : Value
-      elements = val.map { |v| to_value(v) }
-      # Return a list value; for now store size
-      Value.int(elements.size.to_i64)
+    def self.to_value(val : Array(Int32)) : Value
+      Value.int(val.size.to_i64)
     end
 
-    def self.to_value(val : Hash) : Value
-      # Return a map value; for now store entry count
+    def self.to_value(val : Array(String)) : Value
       Value.int(val.size.to_i64)
+    end
+
+    def self.to_value(val : Hash(String, Int64)) : Value
+      Value.map(val.transform_values { |v| to_value(v) })
+    end
+
+    def self.to_value(val : Hash(String, Int32)) : Value
+      Value.map(val.transform_values { |v| to_value(v) })
     end
   end
 end

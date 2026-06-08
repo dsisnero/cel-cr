@@ -53,8 +53,8 @@ describe Cel::Serializer do
     end
 
     it "converts Hash" do
-      v = Cel::Serializer.to_value({"a" => 1, "b" => 2})
-      v.type_of.should eq(Cel::ValueType::Int)
+      v = Cel::Serializer.to_value({"a" => 1})
+      v.type_of.should eq(Cel::ValueType::Map)
     end
   end
 end

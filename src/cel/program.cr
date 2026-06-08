@@ -45,7 +45,7 @@ module Cel
       if val.nil?
         raise ExecutionError.undeclared_reference(name)
       end
-      val.to_value
+      val
     end
 
     private def resolve_call(call : AST::CallExpr, ctx : Context) : Value
@@ -115,7 +115,18 @@ module Cel
     end
 
     private def resolve_select(sel : AST::SelectExpr, ctx : Context) : Value
-      resolve_expr(sel.operand, ctx)
+      operand = resolve_expr(sel.operand, ctx)
+      case operand.type_of
+      when ValueType::Map
+        if entries = operand.map_entries
+          if val = entries[sel.field]?
+            return val
+          end
+        end
+        raise ExecutionError.no_such_key(sel.field)
+      else
+        operand
+      end
     end
 
     private def resolve_list(list : AST::ListExpr, ctx : Context) : Value
