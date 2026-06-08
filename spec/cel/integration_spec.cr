@@ -360,5 +360,15 @@ describe "Integration" do
       result = test_script("has(foo.baz)", ctx)
       result.as_bool.should be_false
     end
+
+    it "exists() macro on list" do
+      result = test_script("[1, 2, 3].exists(v, v > 2)")
+      result.as_bool.should be_true
+    end
+
+    it "exists() macro returns false when no match" do
+      result = test_script("[1, 2, 3].exists(v, v > 5)")
+      result.as_bool.should be_false
+    end
   end
 end

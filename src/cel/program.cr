@@ -23,6 +23,8 @@ module Cel
         resolve_list(expr.expr.list.not_nil!, ctx)
       when AST::ExprKind::Map
         resolve_map(expr.expr.map.not_nil!, ctx)
+      when AST::ExprKind::Comprehension
+        resolve_comprehension(expr.expr.comprehension.not_nil!, ctx)
       else
         raise ExecutionError.new(ExecutionErrorKind::NoSuchOverload, "Cannot evaluate #{expr.expr.kind}")
       end
@@ -213,6 +215,34 @@ module Cel
         end
       end
       Value.map(entries)
+    end
+
+    private def resolve_comprehension(comp : AST::ComprehensionExpr, ctx : Context) : Value
+      range = resolve_expr(comp.iter_range, ctx)
+      accu = resolve_expr(comp.accu_init, ctx)
+
+      elems = case range.type_of
+              when ValueType::List
+                range.list_elements || [] of Value
+              else
+                return Value.bool(false)
+              end
+
+      inner = ctx.new_inner_scope
+      # Set accumulator variable before the loop
+      inner.add_value(comp.accu_var, accu)
+
+      elems.each do |elem|
+        inner.add_value(comp.iter_var, elem)
+
+        loop_val = resolve_expr(comp.loop_cond, inner)
+        break if loop_val.is_zero?
+
+        accu = resolve_expr(comp.loop_step, inner)
+        inner.add_value(comp.accu_var, accu)
+      end
+
+      resolve_expr(comp.result, inner)
     end
 
     private def resolve_index(target : Value, index : Value, ctx : Context) : Value

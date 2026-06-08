@@ -30,6 +30,10 @@ module Cel
       @variables[name] = value.to_value
     end
 
+    def add_value(name : String, value : Value) : Nil
+      @variables[name] = value
+    end
+
     def add_variable_from_value(name : String, value) : Nil
       @variables[name] = Serializer.to_value(value)
     end

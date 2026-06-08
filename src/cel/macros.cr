@@ -56,6 +56,16 @@ module Cel
       case name
       when "has"
         expand_has(target, args)
+      when "exists"
+        expand_comprehension("exists", target, args)
+      when "all"
+        expand_comprehension("all", target, args)
+      when "exists_one", "existsOne"
+        expand_comprehension("exists_one", target, args)
+      when "map"
+        expand_comprehension("map", target, args)
+      when "filter"
+        expand_comprehension("filter", target, args)
       else
         nil
       end
@@ -69,6 +79,70 @@ module Cel
         sel_expr.expr.select = AST::SelectExpr.new(s.operand, s.field, test: true)
       end
       sel_expr
+    end
+
+    private def self.expand_comprehension(name : String, target : AST::IdedExpr?, args : Array(AST::IdedExpr)) : AST::IdedExpr?
+      return nil unless target
+      iter_var = extract_ident(args[0]?)
+      return nil unless iter_var
+      pred_or_func = args[1]?
+
+      accu_var = "@result"
+
+      init = case name
+             when "exists", "exists_one", "filter", "map"
+               AST::Expr.list(AST::ListExpr.of([] of AST::IdedExpr))
+             when "all"
+               AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
+             else
+               AST::Expr.list(AST::ListExpr.of([] of AST::IdedExpr))
+             end
+
+      condition = case name
+                  when "exists", "all", "filter", "map"
+                    AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
+                  when "exists_one"
+                    AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
+                  else
+                    AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(true)))
+                  end
+
+      result = AST::Expr.ident(accu_var)
+
+      step = case name
+             when "exists"
+               AST::Expr.call(AST::CallExpr.new(AST::LOGICAL_OR, args: [
+                 ided(AST::Expr.ident(accu_var)),
+                 pred_or_func.not_nil!,
+               ] of AST::IdedExpr))
+             when "all"
+               AST::Expr.call(AST::CallExpr.new(AST::LOGICAL_AND, args: [
+                 ided(AST::Expr.ident(accu_var)),
+                 pred_or_func.not_nil!,
+               ] of AST::IdedExpr))
+             else
+               pred_or_func.try(&.expr) || AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(false)))
+             end
+
+      comp = AST::ComprehensionExpr.new(
+        iter_range: target.not_nil!,
+        iter_var: iter_var,
+        accu_var: accu_var,
+        accu_init: ided(init),
+        loop_cond: ided(condition),
+        loop_step: ided(step),
+        result: ided(result),
+      )
+
+      ided(AST::Expr.comprehension(comp))
+    end
+
+    private def self.extract_ident(expr : AST::IdedExpr?) : String?
+      expr.try(&.expr.ident)
+    end
+
+    private def self.ided(expr : AST::Expr) : AST::IdedExpr
+      AST::IdedExpr.new(0_u64, expr)
     end
   end
 end

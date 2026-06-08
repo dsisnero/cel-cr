@@ -23,6 +23,7 @@ Lint/NotNil:
   Excluded:
     - src/cel/ast.cr
     - src/cel/program.cr
+    - src/cel/macros.cr
 
 # is_zero? matches upstream Rust API name
 Naming/PredicateName:
