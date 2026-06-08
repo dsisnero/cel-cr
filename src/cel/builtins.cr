@@ -62,14 +62,26 @@ module Cel
 
     def self.contains(target : Value, arg : Value?) : Value
       return Value.bool(false) if arg.nil?
-      result = case target.type_of
+      val = target.type_of == ValueType::Null ? (arg || Value.null) : target
+      result = case val.type_of
                when ValueType::String
-                 target.as_string.includes?(arg.as_string)
+                 val.as_string.includes?(arg.as_string)
                when ValueType::Bytes
-                 # Search for bytes pattern
-                 target_bytes = target.as_bytes
+                 target_bytes = val.as_bytes
                  arg_bytes = arg.as_bytes
                  target_bytes.each_cons(arg_bytes.size).any? { |win| win == arg_bytes }
+               when ValueType::List
+                 if elems = val.list_elements
+                   elems.any? { |e| e == arg }
+                 else
+                   false
+                 end
+               when ValueType::Map
+                 if entries = val.map_entries
+                   entries.has_key?(arg.as_string)
+                 else
+                   false
+                 end
                else
                  false
                end
@@ -78,25 +90,19 @@ module Cel
 
     def self.starts_with(target : Value, arg : Value?) : Value
       return Value.bool(false) if arg.nil?
-      Value.bool(target.as_string.starts_with?(arg.as_string))
+      str = target.type_of == ValueType::Null ? (arg.try(&.as_string) || "") : target.as_string
+      Value.bool(str.starts_with?(arg.as_string))
     end
 
     def self.ends_with(target : Value, arg : Value?) : Value
       return Value.bool(false) if arg.nil?
-      Value.bool(target.as_string.ends_with?(arg.as_string))
+      str = target.type_of == ValueType::Null ? (arg.try(&.as_string) || "") : target.as_string
+      Value.bool(str.ends_with?(arg.as_string))
     end
 
     def self.string_convert(target : Value, arg : Value?) : Value
-      val = target
-      Value.string(case val.type_of
-      when ValueType::String then val.as_string
-      when ValueType::Int    then val.as_i64.to_s
-      when ValueType::UInt   then val.as_u64.to_s
-      when ValueType::Float  then val.as_f64.to_s
-      when ValueType::Bytes  then String.new(val.as_bytes)
-      else
-        raise ExecutionError.function_error("string", "cannot convert to string")
-      end)
+      val = target.type_of == ValueType::Null ? (arg || Value.null) : target
+      Value.string(val.to_s)
     end
 
     def self.int_convert(target : Value, arg : Value?) : Value
