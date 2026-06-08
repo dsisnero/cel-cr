@@ -257,6 +257,25 @@ primary : IDENTIFIER
            {
              $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of([] of Cel::AST::IdedExpr)))
            }
+        | LBRACE map_entries RBRACE
+           {
+             entries_node = get($2)
+             kv_pairs = entries_node.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr
+             # Build IdedEntryExpr pairs
+             ided_entries = [] of Cel::AST::IdedEntryExpr
+             kv_pairs.each_slice(2) do |slice|
+               if slice.size == 2
+                 entry = Cel::AST::IdedEntryExpr.new(Cel::ParserHelpers.alloc_id,
+                   Cel::AST::EntryExpr.map_entry(Cel::AST::MapEntryExpr.new(slice[0], slice[1])))
+                 ided_entries << entry
+               end
+             end
+             $$ = sid(Cel::AST::Expr.map(Cel::AST::MapExpr.new(ided_entries)))
+           }
+        | LBRACE RBRACE
+           {
+             $$ = sid(Cel::AST::Expr.map(Cel::AST::MapExpr.new))
+           }
         | literal { $$ = $1 }
         ;
 
@@ -289,6 +308,25 @@ list_items
               new_elems = prev_elems + [get($3)]
               new_node = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of(new_elems)))
               $$ = new_node
+            }
+          ;
+
+map_entries
+          : expr COLON expr
+            {
+              # Store key-value pair as a 2-element list in the node store
+              key_node = get($1)
+              val_node = get($3)
+              $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of([key_node, val_node])))
+            }
+          | map_entries COMMA expr COLON expr
+            {
+              prev = get($1)
+              key_node = get($3)
+              val_node = get($5)
+              prev_elems = prev.expr.list.try(&.elements) || [] of Cel::AST::IdedExpr
+              new_elems = prev_elems + [key_node, val_node]
+              $$ = sid(Cel::AST::Expr.list(Cel::AST::ListExpr.of(new_elems)))
             }
           ;
 

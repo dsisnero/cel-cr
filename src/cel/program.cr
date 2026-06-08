@@ -21,6 +21,8 @@ module Cel
         resolve_select(expr.expr.select.not_nil!, ctx)
       when AST::ExprKind::List
         resolve_list(expr.expr.list.not_nil!, ctx)
+      when AST::ExprKind::Map
+        resolve_map(expr.expr.map.not_nil!, ctx)
       else
         raise ExecutionError.new(ExecutionErrorKind::NoSuchOverload, "Cannot evaluate #{expr.expr.kind}")
       end
@@ -149,6 +151,18 @@ module Cel
     private def resolve_list(list : AST::ListExpr, ctx : Context) : Value
       values = list.elements.map { |e| resolve_expr(e, ctx) }
       Value.list(values)
+    end
+
+    private def resolve_map(map : AST::MapExpr, ctx : Context) : Value
+      entries = {} of String => Value
+      map.entries.each do |entry|
+        if me = entry.expr.map_entry
+          key_val = resolve_expr(me.key, ctx)
+          val = resolve_expr(me.value, ctx)
+          entries[key_val.as_string] = val
+        end
+      end
+      Value.map(entries)
     end
 
     private def resolve_index(target : Value, index : Value, ctx : Context) : Value

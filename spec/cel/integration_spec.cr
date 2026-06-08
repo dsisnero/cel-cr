@@ -186,5 +186,15 @@ describe "Integration" do
       result = test_script("2 != 2.5")
       result.as_bool.should be_true
     end
+
+    it "parses and evaluates map literal" do
+      result = test_script("{'a': 1, 'b': 2}")
+      result.type_of.should eq(Cel::ValueType::Map)
+    end
+
+    it "accesses map literal field" do
+      result = test_script("{'a': 42}.a")
+      result.should eq(Cel::Value.int(42_i64))
+    end
   end
 end
