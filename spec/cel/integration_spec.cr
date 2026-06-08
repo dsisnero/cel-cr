@@ -447,5 +447,10 @@ describe "Integration" do
     it "timestamp invalid raises error" do
       assert_error("timestamp('invalid')")
     end
+
+    it "filter macro on list" do
+      result = test_script("[1, 2, 3, 4].filter(v, v > 2)")
+      result.type_of.should eq(Cel::ValueType::List)
+    end
   end
 end

@@ -300,6 +300,10 @@ module Cel
         Value.float(@f64_val + other.@f64_val)
       when {ValueType::String, ValueType::String}
         Value.string(@string_val + other.@string_val)
+      when {ValueType::List, ValueType::List}
+        my_elems = @list_elements || [] of Value
+        other_elems = other.list_elements || [] of Value
+        Value.list(my_elems + other_elems)
         # Cross-type numeric promotion
       when {ValueType::Int, ValueType::Float}
         Value.float(@i64_val.to_f64 + other.@f64_val)
