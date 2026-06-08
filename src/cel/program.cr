@@ -102,6 +102,23 @@ module Cel
       when AST::GREATER_EQUALS
         cmp = args[0] <=> args[1]
         Value.bool(cmp ? cmp >= 0 : false)
+      when AST::IN
+        # x in list: check if list contains x
+        if args[1].type_of == ValueType::List
+          if elems = args[1].list_elements
+            Value.bool(elems.any? { |e| e == args[0] })
+          else
+            Value.bool(false)
+          end
+        elsif args[1].type_of == ValueType::Map
+          if entries = args[1].map_entries
+            Value.bool(entries.has_key?(args[0].as_string))
+          else
+            Value.bool(false)
+          end
+        else
+          raise ExecutionError.no_such_overload
+        end
       when AST::NEGATE
         case args[0].type_of
         when ValueType::Int   then Value.int(-args[0].as_i64)

@@ -266,6 +266,10 @@ module Cel
         Value.uint(checked_u64_op("sub", @u64_val, other.@u64_val) { |a, b| a &- b })
       when {ValueType::Float, ValueType::Float}
         Value.float(@f64_val - other.@f64_val)
+      when {ValueType::Int, ValueType::Float}
+        Value.float(@i64_val.to_f64 - other.@f64_val)
+      when {ValueType::Float, ValueType::Int}
+        Value.float(@f64_val - other.@i64_val.to_f64)
       else
         raise ExecutionError.unsupported_binary_operator("sub", self, other)
       end
@@ -279,6 +283,10 @@ module Cel
         Value.uint(checked_u64_op("mul", @u64_val, other.@u64_val) { |a, b| a &* b })
       when {ValueType::Float, ValueType::Float}
         Value.float(@f64_val * other.@f64_val)
+      when {ValueType::Int, ValueType::Float}
+        Value.float(@i64_val.to_f64 * other.@f64_val)
+      when {ValueType::Float, ValueType::Int}
+        Value.float(@f64_val * other.@i64_val.to_f64)
       else
         raise ExecutionError.unsupported_binary_operator("mul", self, other)
       end
@@ -298,6 +306,13 @@ module Cel
         Value.uint(@u64_val // other.@u64_val)
       when {ValueType::Float, ValueType::Float}
         Value.float(@f64_val / other.@f64_val)
+      when {ValueType::Int, ValueType::Float}
+        Value.float(@i64_val.to_f64 / other.@f64_val)
+      when {ValueType::Float, ValueType::Int}
+        if other.@i64_val == 0
+          raise ExecutionError.division_by_zero(@f64_val.to_s)
+        end
+        Value.float(@f64_val / other.@i64_val.to_f64)
       else
         raise ExecutionError.unsupported_binary_operator("div", self, other)
       end

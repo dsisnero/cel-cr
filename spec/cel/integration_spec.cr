@@ -208,6 +208,32 @@ describe "Integration" do
       result.as_bool.should be_true
     end
 
+    it "cross-type sub int-float" do
+      assert_output("5 - 2.5", Cel::Value.float(2.5))
+    end
+
+    it "cross-type mul int*float" do
+      assert_output("3 * 2.5", Cel::Value.float(7.5))
+    end
+
+    it "cross-type div int/float" do
+      assert_output("10 / 4.0", Cel::Value.float(2.5))
+    end
+
+    it "in operator with list" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [1_i64, 2_i64, 3_i64])
+      assert_true("1 in arr", ctx)
+      assert_false("5 in arr", ctx)
+    end
+
+    it "in operator with map" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("m", {"a" => 1_i64})
+      assert_true("'a' in m", ctx)
+      assert_false("'z' in m", ctx)
+    end
+
     it "parses and evaluates map literal" do
       result = test_script("{'a': 1, 'b': 2}")
       result.type_of.should eq(Cel::ValueType::Map)
