@@ -49,17 +49,36 @@ module Cel
     end
 
     private def resolve_call(call : AST::CallExpr, ctx : Context) : Value
+      # Short-circuit logical operators - evaluate lazily
+      case call.func_name
+      when AST::LOGICAL_AND
+        left = resolve_expr(call.args[0], ctx)
+        return Value.bool(false) unless left.as_bool
+        right = resolve_expr(call.args[1], ctx)
+        return Value.bool(right.as_bool)
+      when AST::LOGICAL_OR
+        left = resolve_expr(call.args[0], ctx)
+        return Value.bool(true) if left.as_bool
+        right = resolve_expr(call.args[1], ctx)
+        return Value.bool(right.as_bool)
+      when AST::LOGICAL_NOT
+        inner = resolve_expr(call.args[0], ctx)
+        return Value.bool(!inner.as_bool)
+      when AST::CONDITIONAL
+        cond = resolve_expr(call.args[0], ctx)
+        return cond.as_bool ? resolve_expr(call.args[1], ctx) : resolve_expr(call.args[2], ctx)
+      end
+
+      # Eager evaluation for remaining operators
       target = call.target.try { |trgt| resolve_expr(trgt, ctx) }
       args = call.args.map { |a| resolve_expr(a, ctx) }
 
       case call.func_name
-      # Arithmetic
-      when AST::ADD      then args[0].add(args[1])
-      when AST::SUBTRACT then args[0].sub(args[1])
-      when AST::MULTIPLY then args[0].mul(args[1])
-      when AST::DIVIDE   then args[0].div(args[1])
-      when AST::MODULO   then args[0].rem(args[1])
-        # Comparisons
+      when AST::ADD        then args[0].add(args[1])
+      when AST::SUBTRACT   then args[0].sub(args[1])
+      when AST::MULTIPLY   then args[0].mul(args[1])
+      when AST::DIVIDE     then args[0].div(args[1])
+      when AST::MODULO     then args[0].rem(args[1])
       when AST::EQUALS     then Value.bool(args[0] == args[1])
       when AST::NOT_EQUALS then Value.bool(args[0] != args[1])
       when AST::LESS       then Value.bool((args[0] <=> args[1]) == -1)
@@ -70,26 +89,15 @@ module Cel
       when AST::GREATER_EQUALS
         cmp = args[0] <=> args[1]
         Value.bool(cmp ? cmp >= 0 : false)
-        # Logical
-      when AST::LOGICAL_AND then Value.bool(args[0].as_bool && args[1].as_bool)
-      when AST::LOGICAL_OR  then Value.bool(args[0].as_bool || args[1].as_bool)
-      when AST::LOGICAL_NOT then Value.bool(!args[0].as_bool)
       when AST::NEGATE
         case args[0].type_of
         when ValueType::Int   then Value.int(-args[0].as_i64)
         when ValueType::Float then Value.float(-args[0].as_f64)
         else                       raise ExecutionError.no_such_overload
         end
-        # Ternary
-      when AST::CONDITIONAL
-        args[0].as_bool ? args[1] : args[2]
-        # Index
-      when AST::INDEX
-        raise ExecutionError.no_such_overload
-      when AST::OPT_INDEX
+      when AST::INDEX, AST::OPT_INDEX
         raise ExecutionError.no_such_overload
       else
-        # Dispatch to built-in functions
         if target
           if result = Builtins.dispatch(call.func_name, target, args[0]?)
             result
@@ -112,12 +120,7 @@ module Cel
 
     private def resolve_list(list : AST::ListExpr, ctx : Context) : Value
       values = list.elements.map { |e| resolve_expr(e, ctx) }
-      # Convert to a list value
       Value.int(values.size.to_i64)
-    end
-
-    private def resolve_index(target : Value, index : Value, ctx : Context) : Value
-      raise ExecutionError.no_such_overload
     end
   end
 end
