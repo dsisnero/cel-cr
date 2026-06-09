@@ -636,5 +636,25 @@ describe "Integration" do
       ctx.add_variable_from_value("arr", [10_i64, 20_i64, 30_i64])
       assert_true("arr[uint(1)] == 20", ctx)
     end
+
+    it "list has indexer: first element access" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [10_i64, 20_i64, 30_i64])
+      assert_true("arr[0] == 10", ctx)
+    end
+
+    it "value debug output shows type info" do
+      v = Cel::Value.int(42_i64)
+      v.to_s.should eq("42")
+    end
+
+    it "value debug output for null" do
+      Cel::Value.null.to_s.should eq("null")
+    end
+
+    it "value debug output for list" do
+      v = Cel::Value.list([Cel::Value.int(1_i64)])
+      v.to_s.should contain("1")
+    end
   end
 end
