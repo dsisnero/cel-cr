@@ -193,12 +193,19 @@ module Cel
     end
 
     def self.double_convert(target : Value, arg : Value?) : Value
-      val = target
+      val = target.type_of == ValueType::Null ? (arg || Value.null) : target
       f = case val.type_of
-          when ValueType::String then val.as_string.to_f64
-          when ValueType::Int    then val.as_i64.to_f64
-          when ValueType::UInt   then val.as_u64.to_f64
-          when ValueType::Float  then val.as_f64
+          when ValueType::String
+            s = val.as_string
+            case s
+            when "NaN"                   then Float64::NAN
+            when "Infinity", "+Infinity" then Float64::INFINITY
+            when "-Infinity"             then -Float64::INFINITY
+            else                              s.to_f64
+            end
+          when ValueType::Int   then val.as_i64.to_f64
+          when ValueType::UInt  then val.as_u64.to_f64
+          when ValueType::Float then val.as_f64
           else
             raise ExecutionError.function_error("double", "cannot convert to double")
           end

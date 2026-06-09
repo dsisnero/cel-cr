@@ -708,5 +708,17 @@ describe "Integration" do
       result = test_script("42 // the answer")
       result.should eq(Cel::Value.int(42_i64))
     end
+
+    it "float compare: 1.0 > 0.0" do
+      assert_true("1.0 > 0.0")
+    end
+
+    it "float compare: NaN == NaN is false" do
+      assert_false("double('NaN') == double('NaN')")
+    end
+
+    it "float compare: NaN comparison raises error" do
+      assert_error("1.0 > double('NaN')")
+    end
   end
 end

@@ -116,14 +116,22 @@ module Cel
       when AST::MODULO     then args[0].rem(args[1])
       when AST::EQUALS     then Value.bool(args[0] == args[1])
       when AST::NOT_EQUALS then Value.bool(args[0] != args[1])
-      when AST::LESS       then Value.bool((args[0] <=> args[1]) == -1)
+      when AST::LESS
+        cmp = args[0] <=> args[1]
+        raise ExecutionError.values_not_comparable(args[0].to_s, args[1].to_s) if cmp.nil?
+        Value.bool(cmp == -1)
       when AST::LESS_EQUALS
         cmp = args[0] <=> args[1]
-        Value.bool(cmp ? cmp <= 0 : false)
-      when AST::GREATER then Value.bool((args[0] <=> args[1]) == 1)
+        raise ExecutionError.values_not_comparable(args[0].to_s, args[1].to_s) if cmp.nil?
+        Value.bool(cmp <= 0)
+      when AST::GREATER
+        cmp = args[0] <=> args[1]
+        raise ExecutionError.values_not_comparable(args[0].to_s, args[1].to_s) if cmp.nil?
+        Value.bool(cmp == 1)
       when AST::GREATER_EQUALS
         cmp = args[0] <=> args[1]
-        Value.bool(cmp ? cmp >= 0 : false)
+        raise ExecutionError.values_not_comparable(args[0].to_s, args[1].to_s) if cmp.nil?
+        Value.bool(cmp >= 0)
       when AST::IN
         # x in list: check if list contains x
         if args[1].type_of == ValueType::List
