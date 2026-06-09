@@ -683,5 +683,17 @@ describe "Integration" do
       result = test_script("val", ctx)
       result.as_string.should eq("hello")
     end
+
+    it "timestamp comparison: greater than" do
+      assert_true("timestamp('2023-05-29T00:00:00Z') > timestamp('2023-05-28T00:00:00Z')")
+    end
+
+    it "timestamp comparison: less than" do
+      assert_true("timestamp('2023-05-29T00:00:00Z') < timestamp('2023-05-30T00:00:00Z')")
+    end
+
+    it "timestamp add duration" do
+      assert_true("timestamp('2023-05-28T00:00:00Z') + duration('24h') == timestamp('2023-05-29T00:00:00Z')")
+    end
   end
 end

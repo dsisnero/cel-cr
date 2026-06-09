@@ -304,6 +304,18 @@ module Cel
         my_elems = @list_elements || [] of Value
         other_elems = other.list_elements || [] of Value
         Value.list(my_elems + other_elems)
+      when {ValueType::Timestamp, ValueType::Duration}
+        if t = @timestamp_val
+          Value.timestamp(t + (other.duration_val || Time::Span.new))
+        else
+          raise ExecutionError.unsupported_binary_operator("add", self, other)
+        end
+      when {ValueType::Duration, ValueType::Timestamp}
+        if t = other.timestamp_val
+          Value.timestamp(t + (@duration_val || Time::Span.new))
+        else
+          raise ExecutionError.unsupported_binary_operator("add", self, other)
+        end
         # Cross-type numeric promotion
       when {ValueType::Int, ValueType::Float}
         Value.float(@i64_val.to_f64 + other.@f64_val)
@@ -338,6 +350,20 @@ module Cel
         Value.float(@i64_val.to_f64 - other.@f64_val)
       when {ValueType::Float, ValueType::Int}
         Value.float(@f64_val - other.@i64_val.to_f64)
+      when {ValueType::Timestamp, ValueType::Duration}
+        if t = @timestamp_val
+          Value.timestamp(t - (other.duration_val || Time::Span.new))
+        else
+          raise ExecutionError.unsupported_binary_operator("sub", self, other)
+        end
+      when {ValueType::Timestamp, ValueType::Timestamp}
+        a = @timestamp_val || Time.utc
+        b = other.timestamp_val || Time.utc
+        Value.duration(a - b)
+      when {ValueType::Duration, ValueType::Duration}
+        a = @duration_val || Time::Span.new
+        b = other.duration_val || Time::Span.new
+        Value.duration(a - b)
       else
         raise ExecutionError.unsupported_binary_operator("sub", self, other)
       end
@@ -412,6 +438,10 @@ module Cel
       when .bool?   then @bool_val == other.@bool_val
       when .bytes?  then @bytes_val == other.@bytes_val
       when .null?   then true
+      when .duration?
+        (@duration_val || Time::Span.new) == (other.duration_val || Time::Span.new)
+      when .timestamp?
+        (@timestamp_val || Time.utc) == (other.timestamp_val || Time.utc)
       else
         false
       end
@@ -425,6 +455,14 @@ module Cel
       when .string? then @string_val <=> other.@string_val
       when .bool?   then @bool_val.to_unsafe <=> other.@bool_val.to_unsafe
       when .null?   then 0
+      when .duration?
+        a = @duration_val || Time::Span.new
+        b = other.duration_val || Time::Span.new
+        a <=> b
+      when .timestamp?
+        a = @timestamp_val || Time.utc
+        b = other.timestamp_val || Time.utc
+        a <=> b
       else
         nil
       end
