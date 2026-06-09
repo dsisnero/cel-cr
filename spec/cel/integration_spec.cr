@@ -777,5 +777,25 @@ describe "Integration" do
     it "matches regex" do
       assert_true("'abc'.matches('^[a-z]*$')")
     end
+
+    it "contains on list" do
+      assert_true("[1, 2, 3].contains(3)")
+    end
+
+    it "contains on string" do
+      assert_true("'foobar'.contains('bar')")
+    end
+
+    it "contains on map by key" do
+      result = test_script("{'1': true, '2': true}.contains('1')")
+      result.as_bool.should be_true
+    end
+
+    it "timestamp variable comparison" do
+      ctx = Cel::Context.default
+      ts = Cel::Value.timestamp(Time.parse_rfc3339("2023-05-29T00:00:00Z"))
+      ctx.add_value("ts", ts)
+      assert_true("ts == timestamp('2023-05-29T00:00:00Z')", ctx)
+    end
   end
 end
