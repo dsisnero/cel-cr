@@ -61,6 +61,20 @@ module Cel
 
   OPTIONAL_TYPE = CelType.simple_type(Kind::Opaque, "optional_type")
 
+  DURATION_TYPE = CelType.new(
+    Kind::Duration,
+    "google.protobuf.Duration",
+    ADDER_TYPE | COMPARER_TYPE | NEGATOR_TYPE |
+    RECEIVER_TYPE | SUBTRACTOR_TYPE,
+  )
+
+  TIMESTAMP_TYPE = CelType.new(
+    Kind::Timestamp,
+    "google.protobuf.Timestamp",
+    ADDER_TYPE | COMPARER_TYPE | RECEIVER_TYPE |
+    SUBTRACTOR_TYPE,
+  )
+
   LIST_TYPE = CelType.new(
     Kind::List,
     "list",
