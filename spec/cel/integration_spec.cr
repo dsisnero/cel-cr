@@ -676,5 +676,12 @@ describe "Integration" do
       # Combined check with short-circuit
       assert_true("resource.owner == 'admin' && resource.name.size() > 0", ctx)
     end
+
+    it "add_variable_from_value with fallback to string" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("val", :hello)
+      result = test_script("val", ctx)
+      result.as_string.should eq("hello")
+    end
   end
 end

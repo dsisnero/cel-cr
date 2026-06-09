@@ -28,6 +28,11 @@ module Cel
       Value.float(val.to_f64)
     end
 
+    # Fallback: convert unknown types to string
+    def self.to_value(val) : Value
+      Value.string(val.to_s)
+    end
+
     def self.to_value(val : Float64) : Value
       Value.float(val)
     end
