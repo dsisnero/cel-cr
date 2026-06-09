@@ -699,5 +699,14 @@ describe "Integration" do
     it "matches with invalid regex raises error" do
       assert_error("'foobar'.matches('(foo')")
     end
+
+    it "comments are ignored by parser" do
+      assert_output("1 + 2 // this is a comment", Cel::Value.int(3_i64))
+    end
+
+    it "comment at end of line" do
+      result = test_script("42 // the answer")
+      result.should eq(Cel::Value.int(42_i64))
+    end
   end
 end
