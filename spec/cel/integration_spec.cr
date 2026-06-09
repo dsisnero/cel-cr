@@ -749,5 +749,33 @@ describe "Integration" do
     it "all on list with one failing" do
       assert_false("[0, 1, 2].all(x, x > 0)")
     end
+
+    it "max of two ints" do
+      assert_output("max(3, 5)", Cel::Value.int(5_i64))
+    end
+
+    it "max of negative" do
+      assert_output("max(-1, 0)", Cel::Value.int(0_i64))
+    end
+
+    it "min of two ints" do
+      assert_output("min(3, 5)", Cel::Value.int(3_i64))
+    end
+
+    it "min of negative" do
+      assert_output("min(-1, 0)", Cel::Value.int(-1_i64))
+    end
+
+    it "startsWith matches prefix" do
+      assert_true("'foobar'.startsWith('foo')")
+    end
+
+    it "endsWith matches suffix" do
+      assert_true("'foobar'.endsWith('bar')")
+    end
+
+    it "matches regex" do
+      assert_true("'abc'.matches('^[a-z]*$')")
+    end
   end
 end
