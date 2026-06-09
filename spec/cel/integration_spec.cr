@@ -656,5 +656,25 @@ describe "Integration" do
       v = Cel::Value.list([Cel::Value.int(1_i64)])
       v.to_s.should contain("1")
     end
+
+    it "end-to-end: resource access control example" do
+      ctx = Cel::Context.default
+      ctx.add_value("resource", Cel::Value.map({
+        "name"  => Cel::Value.string("/groups/admins"),
+        "owner" => Cel::Value.string("admin"),
+      }))
+      ctx.add_value("request", Cel::Value.map({
+        "user" => Cel::Value.string("admin"),
+      }))
+
+      # Check if request user matches resource owner
+      assert_true("resource.owner == request.user", ctx)
+
+      # Check resource name starts with expected prefix
+      assert_true("resource.name.startsWith('/groups/')", ctx)
+
+      # Combined check with short-circuit
+      assert_true("resource.owner == 'admin' && resource.name.size() > 0", ctx)
+    end
   end
 end
