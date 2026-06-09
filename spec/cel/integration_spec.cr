@@ -720,5 +720,14 @@ describe "Integration" do
     it "float compare: NaN comparison raises error" do
       assert_error("1.0 > double('NaN')")
     end
+
+    it "chrono string: duration to string" do
+      assert_true("duration('1h30m').string() == '1h30m0s'")
+    end
+
+    it "chrono string: timestamp to string" do
+      result = test_script("timestamp('2023-05-29T00:00:00Z').string()")
+      result.as_string.should contain("2023-05-29")
+    end
   end
 end
