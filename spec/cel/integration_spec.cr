@@ -695,5 +695,9 @@ describe "Integration" do
     it "timestamp add duration" do
       assert_true("timestamp('2023-05-28T00:00:00Z') + duration('24h') == timestamp('2023-05-29T00:00:00Z')")
     end
+
+    it "matches with invalid regex raises error" do
+      assert_error("'foobar'.matches('(foo')")
+    end
   end
 end
