@@ -65,6 +65,16 @@ module Cel
       val
     end
 
+    def self.optional_or(target : Value, arg : Value?) : Value
+      return target unless target.type_of == ValueType::Null
+      arg || Value.null
+    end
+
+    def self.optional_or_value(target : Value, arg : Value?) : Value
+      return target unless target.type_of == ValueType::Null
+      arg || Value.null
+    end
+
     def self.max(target : Value, arg : Value?) : Value
       a = target.type_of == ValueType::Null ? arg : target
       b = arg
@@ -199,6 +209,8 @@ module Cel
       "optional.ofNonZeroValue" => ->optional_of_non_zero_value(Value, Value?),
       "hasValue"                => ->optional_has_value(Value, Value?),
       "value"                   => ->optional_value(Value, Value?),
+      "or"                      => ->optional_or(Value, Value?),
+      "orValue"                 => ->optional_or_value(Value, Value?),
       "timestamp"               => ->timestamp(Value, Value?),
     }
 

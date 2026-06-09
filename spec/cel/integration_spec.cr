@@ -558,5 +558,21 @@ describe "Integration" do
       assert_output("2 + 3 * 4", Cel::Value.int(14_i64))
       assert_output("(2 + 3) * 4", Cel::Value.int(20_i64))
     end
+
+    it "optional.or returns first if set" do
+      assert_output("optional.of(42).or(100)", Cel::Value.int(42_i64))
+    end
+
+    it "optional.or returns second if none" do
+      assert_output("optional.none().or(100)", Cel::Value.int(100_i64))
+    end
+
+    it "optional.orValue returns value if set" do
+      assert_output("optional.of(42).orValue(100)", Cel::Value.int(42_i64))
+    end
+
+    it "optional.orValue returns default if none" do
+      assert_output("optional.none().orValue(100)", Cel::Value.int(100_i64))
+    end
   end
 end
