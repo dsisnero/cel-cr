@@ -536,5 +536,10 @@ describe "Integration" do
       result = test_script("optional.ofNonZeroValue(0)")
       result.type_of.should eq(Cel::ValueType::Null)
     end
+
+    it "map macro transforms list" do
+      result = test_script("[1, 2, 3].map(v, v * 2)")
+      result.type_of.should eq(Cel::ValueType::List)
+    end
   end
 end
