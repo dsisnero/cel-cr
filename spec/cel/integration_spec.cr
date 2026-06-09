@@ -797,5 +797,61 @@ describe "Integration" do
       ctx.add_value("ts", ts)
       assert_true("ts == timestamp('2023-05-29T00:00:00Z')", ctx)
     end
+
+    it "timestamp getMilliseconds" do
+      result = test_script("timestamp('2024-06-15T12:30:00.500Z').getMilliseconds()")
+      result.should eq(Cel::Value.int(500_i64))
+    end
+
+    it "timestamp getDayOfYear" do
+      result = test_script("timestamp('2024-01-15T00:00:00Z').getDayOfYear()")
+      result.should eq(Cel::Value.int(15_i64))
+    end
+
+    it "max with single arg" do
+      assert_output("max(1)", Cel::Value.int(1_i64))
+    end
+
+    it "max with multiple args" do
+      assert_output("max(1, 2, 3)", Cel::Value.int(3_i64))
+    end
+
+    it "max with no args returns null" do
+      result = test_script("max()")
+      result.type_of.should eq(Cel::ValueType::Null)
+    end
+
+    it "min with multiple args" do
+      assert_output("min(1, 2, 3)", Cel::Value.int(1_i64))
+    end
+
+    it "min with no args returns null" do
+      result = test_script("min()")
+      result.type_of.should eq(Cel::ValueType::Null)
+    end
+
+    it "exists on map values" do
+      result = test_script("{'a': 0, 'b': 1, 'c': 2}.exists(x, x > 0)")
+      result.as_bool.should be_true
+    end
+
+    it "all on map values" do
+      result = test_script("{'a': 1, 'b': 2}.all(x, x > 0)")
+      result.as_bool.should be_true
+    end
+
+    it "optional.or as global call" do
+      assert_output("optional.or(optional.none(), 42)", Cel::Value.int(42_i64))
+    end
+
+    it "escaped quotes: use double quotes for strings with single quotes" do
+      result = test_script("\"it's a test\"")
+      result.as_string.should eq("it's a test")
+    end
+
+    it "escaped quotes: use single quotes for strings with double quotes" do
+      result = test_script("'he said \"hello\"'")
+      result.as_string.should eq("he said \"hello\"")
+    end
   end
 end

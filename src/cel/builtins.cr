@@ -86,14 +86,16 @@ module Cel
       raise ExecutionError.function_error(field, "no timestamp value") unless time
 
       result = case field
-               when "getFullYear"   then time.year
-               when "getMonth"      then time.month
-               when "getDate"       then time.day
-               when "getDayOfWeek"  then time.day_of_week.value
-               when "getDayOfMonth" then time.day
-               when "getHours"      then time.hour
-               when "getMinutes"    then time.minute
-               when "getSeconds"    then time.second
+               when "getFullYear"     then time.year
+               when "getMonth"        then time.month
+               when "getDate"         then time.day
+               when "getDayOfWeek"    then time.day_of_week.value
+               when "getDayOfMonth"   then time.day
+               when "getDayOfYear"    then time.day_of_year
+               when "getHours"        then time.hour
+               when "getMinutes"      then time.minute
+               when "getSeconds"      then time.second
+               when "getMilliseconds" then time.millisecond
                else
                  raise ExecutionError.function_error(field, "unknown field")
                end
@@ -108,6 +110,46 @@ module Cel
       end
       cmp = a <=> b
       Value.int(cmp == -1 ? b.as_i64 : a.as_i64)
+    end
+
+    def self.max_v(args : Array(Value)) : Value
+      return Value.null if args.empty?
+      if args[0].type_of == ValueType::List
+        elems = args[0].list_elements || [] of Value
+        return Value.null if elems.empty?
+        result = elems[0]
+        elems[1..].each do |v|
+          cmp = result <=> v
+          result = v if cmp == -1
+        end
+        return result
+      end
+      result = args[0]
+      args[1..].each do |v|
+        cmp = result <=> v
+        result = v if cmp == -1
+      end
+      result
+    end
+
+    def self.min_v(args : Array(Value)) : Value
+      return Value.null if args.empty?
+      if args[0].type_of == ValueType::List
+        elems = args[0].list_elements || [] of Value
+        return Value.null if elems.empty?
+        result = elems[0]
+        elems[1..].each do |v|
+          cmp = result <=> v
+          result = v if cmp == 1
+        end
+        return result
+      end
+      result = args[0]
+      args[1..].each do |v|
+        cmp = result <=> v
+        result = v if cmp == 1
+      end
+      result
     end
 
     def self.min(target : Value, arg : Value?) : Value
@@ -243,6 +285,8 @@ module Cel
       "value"                   => ->optional_value(Value, Value?),
       "or"                      => ->optional_or(Value, Value?),
       "orValue"                 => ->optional_or_value(Value, Value?),
+      "optional.or"             => ->optional_or(Value, Value?),
+      "optional.orValue"        => ->optional_or_value(Value, Value?),
       "getFullYear"             => ->(t : Value, a : Value?) { timestamp_field(t, a, "getFullYear") },
       "getMonth"                => ->(t : Value, a : Value?) { timestamp_field(t, a, "getMonth") },
       "getDate"                 => ->(t : Value, a : Value?) { timestamp_field(t, a, "getDate") },
@@ -250,6 +294,8 @@ module Cel
       "getHours"                => ->(t : Value, a : Value?) { timestamp_field(t, a, "getHours") },
       "getMinutes"              => ->(t : Value, a : Value?) { timestamp_field(t, a, "getMinutes") },
       "getSeconds"              => ->(t : Value, a : Value?) { timestamp_field(t, a, "getSeconds") },
+      "getMilliseconds"         => ->(t : Value, a : Value?) { timestamp_field(t, a, "getMilliseconds") },
+      "getDayOfYear"            => ->(t : Value, a : Value?) { timestamp_field(t, a, "getDayOfYear") },
       "timestamp"               => ->timestamp(Value, Value?),
     }
 

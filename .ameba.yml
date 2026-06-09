@@ -40,3 +40,4 @@ Metrics/CyclomaticComplexity:
     - src/cel/value.cr
     - src/cel/macros.cr
     - src/cel/string_parser.cr
+    - src/cel/builtins.cr

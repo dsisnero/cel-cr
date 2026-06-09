@@ -75,6 +75,7 @@ module Cel
     private def resolve_call(call : AST::CallExpr, ctx : Context) : Value
       # Determine the effective function name (handles dotted names like optional.of)
       func_name = build_func_name(call, ctx)
+      is_dotted = func_name.includes?('.')
 
       # Short-circuit logical operators
       case func_name
@@ -99,7 +100,9 @@ module Cel
       end
 
       # Eager evaluation for remaining operators
-      target = if tgt = call.target
+      target = if is_dotted
+                 nil # Skip target resolution for dotted names like optional.of
+               elsif tgt = call.target
                  begin
                    resolve_expr(tgt, ctx)
                  rescue ex : ExecutionError
@@ -196,6 +199,12 @@ module Cel
     end
 
     private def dispatch_function(func_name : String, target : Value?, args : Array(Value), ctx : Context) : Value
+      # Variadic builtins
+      case func_name
+      when "max" then return Builtins.max_v(args)
+      when "min" then return Builtins.min_v(args)
+      end
+
       # Context functions first, then builtins
       if target
         if func = ctx.get_function(func_name)
@@ -263,6 +272,8 @@ module Cel
       elems = case range.type_of
               when ValueType::List
                 range.list_elements || [] of Value
+              when ValueType::Map
+                (range.map_entries || {} of String => Value).values
               else
                 return Value.bool(false)
               end
