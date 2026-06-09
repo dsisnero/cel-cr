@@ -541,5 +541,22 @@ describe "Integration" do
       result = test_script("[1, 2, 3].map(v, v * 2)")
       result.type_of.should eq(Cel::ValueType::List)
     end
+
+    it "map with filter predicate" do
+      result = test_script("[1, 2, 3, 4].map(v, v * 2, v > 2)")
+      result.type_of.should eq(Cel::ValueType::List)
+    end
+
+    it "reference_to_value: variable to value conversion" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("x", 42_i64)
+      result = test_script("x", ctx)
+      result.should eq(Cel::Value.int(42_i64))
+    end
+
+    it "arithmetic order of operations" do
+      assert_output("2 + 3 * 4", Cel::Value.int(14_i64))
+      assert_output("(2 + 3) * 4", Cel::Value.int(20_i64))
+    end
   end
 end

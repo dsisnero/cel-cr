@@ -154,10 +154,18 @@ module Cel
                  target: pred_or_func.not_nil!,
                  args: [add_one, ided(AST::Expr.ident(accu_var))] of AST::IdedExpr))
              when "map"
-               AST::Expr.call(AST::CallExpr.new(AST::ADD, args: [
+               add_call = ided(AST::Expr.call(AST::CallExpr.new(AST::ADD, args: [
                  ided(AST::Expr.ident(accu_var)),
                  ided(AST::Expr.list(AST::ListExpr.of([pred_or_func.not_nil!]))),
-               ] of AST::IdedExpr))
+               ] of AST::IdedExpr)))
+               if filter = args[2]?
+                 # map with filter: CONDITIONAL(filter, ADD(@result, [func]), @result)
+                 AST::Expr.call(AST::CallExpr.new(AST::CONDITIONAL,
+                   target: filter,
+                   args: [add_call, ided(AST::Expr.ident(accu_var))] of AST::IdedExpr))
+               else
+                 add_call.expr
+               end
              else
                pred_or_func.try(&.expr) || AST::Expr.literal(AST::LiteralValue.boolean(CelBool.new(false)))
              end
