@@ -729,5 +729,25 @@ describe "Integration" do
       result = test_script("timestamp('2023-05-29T00:00:00Z').string()")
       result.as_string.should contain("2023-05-29")
     end
+
+    it "exists on list with all matching" do
+      assert_true("[0, 1, 2].exists(x, x > 0)")
+    end
+
+    it "exists on list with none matching" do
+      assert_false("[0, 1, 2].exists(x, x == 3)")
+    end
+
+    it "exists on list with duplicates" do
+      assert_true("[0, 1, 2, 2].exists(x, x == 2)")
+    end
+
+    it "all on list with all matching" do
+      assert_true("[1, 2, 3].all(x, x > 0)")
+    end
+
+    it "all on list with one failing" do
+      assert_false("[0, 1, 2].all(x, x > 0)")
+    end
   end
 end
