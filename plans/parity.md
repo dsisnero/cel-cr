@@ -8,9 +8,9 @@
 
 | Area | Items | Status |
 |------|-------|--------|
-| Source API surfaces | 579 | ~80% ported |
-| Tests | 90 | ~80% ported |
-| Port inventory total | 669 | ~70% ported |
+| Source API surfaces | 579 | ~85% ported |
+| Tests | 90 | ~85% ported |
+| Port inventory total | 669 | ~75% ported |
 
 ---
 
