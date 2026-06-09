@@ -586,5 +586,22 @@ describe "Integration" do
         Cel::Program.compile("")
       end
     end
+
+    it "json round-trip: int" do
+      v = Cel::Value.int(42_i64)
+      v.to_json.should eq("42")
+    end
+
+    it "json round-trip: list of mixed types" do
+      v = Cel::Value.list([
+        Cel::Value.int(1_i64),
+        Cel::Value.string("two"),
+        Cel::Value.bool(true),
+      ])
+      json = v.to_json
+      json.should contain("1")
+      json.should contain("two")
+      json.should contain("true")
+    end
   end
 end
