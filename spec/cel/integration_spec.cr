@@ -618,5 +618,23 @@ describe "Integration" do
       result = test_script("timestamp('2024-06-15T12:30:00Z').getHours()")
       result.should eq(Cel::Value.int(12_i64))
     end
+
+    it "list index out of bounds raises error" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [1_i64, 2_i64, 3_i64])
+      assert_error("arr[10]", ctx)
+    end
+
+    it "list index with negative raises error" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [1_i64, 2_i64, 3_i64])
+      assert_error("arr[-1]", ctx)
+    end
+
+    it "list can be indexed with uint" do
+      ctx = Cel::Context.default
+      ctx.add_variable_from_value("arr", [10_i64, 20_i64, 30_i64])
+      assert_true("arr[uint(1)] == 20", ctx)
+    end
   end
 end
