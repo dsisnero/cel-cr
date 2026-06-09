@@ -574,5 +574,17 @@ describe "Integration" do
     it "optional.orValue returns default if none" do
       assert_output("optional.none().orValue(100)", Cel::Value.int(100_i64))
     end
+
+    it "parse error on bad input" do
+      expect_raises(Cel::ParseErrors) do
+        Cel::Program.compile("1 + + 2")
+      end
+    end
+
+    it "parse error on empty input" do
+      expect_raises(Cel::ParseErrors) do
+        Cel::Program.compile("")
+      end
+    end
   end
 end
