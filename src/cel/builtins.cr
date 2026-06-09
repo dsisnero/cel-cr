@@ -75,6 +75,31 @@ module Cel
       arg || Value.null
     end
 
+    # Timestamp accessors
+    def self.timestamp_field(target : Value, arg : Value?, field : String) : Value
+      time = case target.type_of
+             when ValueType::Timestamp then target.timestamp_val
+             when ValueType::Duration  then return Value.int(0_i64)
+             else
+               raise ExecutionError.function_error(field, "expected timestamp or duration")
+             end
+      raise ExecutionError.function_error(field, "no timestamp value") unless time
+
+      result = case field
+               when "getFullYear"   then time.year
+               when "getMonth"      then time.month
+               when "getDate"       then time.day
+               when "getDayOfWeek"  then time.day_of_week.value
+               when "getDayOfMonth" then time.day
+               when "getHours"      then time.hour
+               when "getMinutes"    then time.minute
+               when "getSeconds"    then time.second
+               else
+                 raise ExecutionError.function_error(field, "unknown field")
+               end
+      Value.int(result.to_i64)
+    end
+
     def self.max(target : Value, arg : Value?) : Value
       a = target.type_of == ValueType::Null ? arg : target
       b = arg
@@ -211,6 +236,13 @@ module Cel
       "value"                   => ->optional_value(Value, Value?),
       "or"                      => ->optional_or(Value, Value?),
       "orValue"                 => ->optional_or_value(Value, Value?),
+      "getFullYear"             => ->(t : Value, a : Value?) { timestamp_field(t, a, "getFullYear") },
+      "getMonth"                => ->(t : Value, a : Value?) { timestamp_field(t, a, "getMonth") },
+      "getDate"                 => ->(t : Value, a : Value?) { timestamp_field(t, a, "getDate") },
+      "getDayOfWeek"            => ->(t : Value, a : Value?) { timestamp_field(t, a, "getDayOfWeek") },
+      "getHours"                => ->(t : Value, a : Value?) { timestamp_field(t, a, "getHours") },
+      "getMinutes"              => ->(t : Value, a : Value?) { timestamp_field(t, a, "getMinutes") },
+      "getSeconds"              => ->(t : Value, a : Value?) { timestamp_field(t, a, "getSeconds") },
       "timestamp"               => ->timestamp(Value, Value?),
     }
 

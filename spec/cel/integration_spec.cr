@@ -603,5 +603,20 @@ describe "Integration" do
       json.should contain("two")
       json.should contain("true")
     end
+
+    it "timestamp getFullYear" do
+      result = test_script("timestamp('2024-06-15T12:30:00Z').getFullYear()")
+      result.should eq(Cel::Value.int(2024_i64))
+    end
+
+    it "timestamp getMonth" do
+      result = test_script("timestamp('2024-06-15T12:30:00Z').getMonth()")
+      result.should eq(Cel::Value.int(6_i64))
+    end
+
+    it "timestamp getHours" do
+      result = test_script("timestamp('2024-06-15T12:30:00Z').getHours()")
+      result.should eq(Cel::Value.int(12_i64))
+    end
   end
 end
